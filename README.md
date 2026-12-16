@@ -39,3 +39,7 @@ The preview server runs on port 4175 and also proxies the API. Serve the static 
 Home and Learning are public destinations. Home contains the signed-in saved-activity section. Dedicated Saved and Profile links can be added when those screens are ready. Older links such as `/#/learning/activities/paper-boats` update to the clean path in place. Search uses the `q` query parameter, and each applied filter uses its dimension ID with one parameter per selected value.
 
 Weekly planning is off by default. Set `VITE_ENABLE_WEEKLY_PLAN=true` when starting Vite or building the frontend to preview the stretch feature. The disabled shell skips weekly-plan API requests. Catalog activities and developmental tags are sample data.
+
+## Home and discovery
+
+Deploy the backend through EP05 before this frontend branch. Home uses `/api/framework/` to link to skill-filtered Learning URLs. Signed-in parents with an active child see age-matched activities. Saved and featured activities remain available independently of those recommendations. Registration offers an optional child-profile setup step.

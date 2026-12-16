@@ -57,3 +57,11 @@ const catalog = {
 }
 
 export const fixtureCatalog = createCatalogSource(() => structuredClone(catalog))
+
+export const fixtureFramework = {
+  domains: [
+    { id: 'scientific-thinking', label: 'Scientific thinking' },
+    { id: 'creativity', label: 'Creativity & imagination' },
+  ],
+  activityDomains: { 'paper-boats': ['scientific-thinking'], 'paper-mosaic': ['creativity'] },
+}

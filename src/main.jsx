@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Bookmark, ChevronRight, Compass, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ChevronRight, Compass, Search, SlidersHorizontal } from 'lucide-react'
 import '@fontsource/sora/latin-600.css'
 import '@fontsource/sora/latin-700.css'
 import '@fontsource/dm-sans/latin-400.css'
@@ -17,7 +17,7 @@ import { AccountLinkPage, AccountPage } from './Account.jsx'
 import { ActiveChildSelect, FamilyEditor, ageLabels, matchesAgeBracket, useFamily } from './Family.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
 import { Button, ButtonLink, Input, Select } from './controls.jsx'
-import { ActivityCard, CategoryCard } from './cards.jsx'
+import { ActivityGrid, Home, WelcomeDialog, useFramework } from './Discovery.jsx'
 import { Feedback, InlineFeedback, LoadState, Toast, errorMessage } from './feedback.jsx'
 import { Dialog, OverlayClose } from './overlays.jsx'
 import './styles.css'
@@ -27,73 +27,35 @@ const catalogSource = import.meta.env.DEV && import.meta.env.VITE_CATALOG_SOURCE
   : undefined
 
 const weeklyPlanEnabled = import.meta.env.VITE_ENABLE_WEEKLY_PLAN === 'true'
-const imageBase = import.meta.env.BASE_URL + 'images/'
+const readFixtureFramework = catalogSource
+  ? async () => (await import('./catalogFixture.js')).fixtureFramework
+  : undefined
 
-function ActivityGrid({ items, saved, onSave, savePending }) {
-  return <div className="activity-grid">
-    {items.map(activity => <ActivityCard
-      key={activity.id} activity={activity} href={activityPath(activity.id)}
-      saved={saved.includes(activity.id)} onSave={() => onSave(activity.id)} pending={savePending(activity.id)}
-    />)}
-  </div>
-}
-
-function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSave, savePending, entries, weekLabel }) {
-  const guest = profile === 'guest'
-  const { activities = [], ages = [] } = catalogData ?? {}
-  const featured = activities.slice(0, 3)
-  return <>
-    <section className="hero wrap">
-      <div className="hero-copy">
-        <div className="eyebrow"><Sparkles size={16}/> {guest ? 'SCREEN-FREE LEARNING THROUGH PLAY' : profile === 'active' ? 'YOUR THINKPLORE HOME' : 'WELCOME TO THINKPLORE'}</div>
-        <h1>{guest ? <>Think. Play.<br/><em>Explore.</em></> : profile === 'active' ? <>Make time<br/> <em>for play.</em></> : <>Small moments.<br/><em>Big discoveries.</em></>}</h1>
-        <p>{guest ? 'Simple, hands-on activities for curious kids and the grown-ups who guide them.' : profile === 'active' ? 'Pick up where you left off or find something new to do together.' : 'Find an activity for your child’s age and save favorites to come back to.'}</p>
-        <div className="hero-actions"><ButtonLink variant="primary" href={catalogPath}>Explore activities</ButtonLink>{weeklyPlanEnabled && !guest && <ButtonLink variant="secondary" href={planPath}>View my plan</ButtonLink>}</div>
-      </div>
-      <div className="hero-visual"><img src={imageBase + 'activity-0.webp'} alt="Hands folding colorful paper boats together"/><span className="hero-sticker" aria-hidden="true"><Compass size={31}/></span></div>
-    </section>
-    {catalogStatus ? <section className="wrap home-section">{catalogStatus}</section> : <>
-      <section className="wrap home-section">
-        <div className="section-heading"><div><h2>Find their next adventure</h2><p>Start with your child’s age.</p></div></div>
-        <div className="age-grid">
-          {ages.map((age, index) => <CategoryCard
-            key={age.id} href={agePath(age.id)} title={age.label}
-            description={['Playful first discoveries', 'Build, imagine and explore', 'Creative challenges'][index]}
-            tone={['sunshine', 'teal', 'sky'][index]}
-          />)}
-        </div>
-      </section>
-      {weeklyPlanEnabled && profile === 'active' && !personalStatus && <section className="wrap home-section">
-        <div className="section-heading"><div><h2>Your weekly plan</h2><p>{weekLabel} · {entries.filter(item => item.done).length} of {entries.length} activities complete</p></div><a className="text-link" href={planPath}>Open my plan <ChevronRight size={17}/></a></div>
-      </section>}
-      <section className="wrap home-section">
-        <div className="section-heading"><div><h2>{guest ? 'A few ideas to get you started' : 'Saved activities'}</h2></div>{guest && <a className="text-link" href={catalogPath}>View all <ChevronRight size={17}/></a>}</div>
-        {personalStatus && !guest ? personalStatus : guest || saved.length ? (
-          <ActivityGrid items={guest ? featured : activities.filter(item => saved.includes(item.id))} saved={saved} onSave={onSave} savePending={savePending}/>
-        ) : <Feedback title="No saved activities yet" heading="h3" icon={Bookmark}
-          description="Save activities you’d like to come back to.">
-          <ButtonLink variant="secondary" href={catalogPath}>Browse activities</ButtonLink>
-        </Feedback>}
-      </section>
-    </>}
-  </>
-}
-
-function Catalog({ age, path, search, navigate, catalogData, saved, onSave, savePending, family }) {
+function Catalog({ age, path, search, navigate, catalogData, saved, onSave, savePending, family, framework }) {
   const [open, setOpen] = useState(false)
   const editingSearch = useRef(false)
   const { dimensions, taxonomy, activities } = catalogData
   const { query, filters } = useMemo(() => readCatalogSearch(search, catalogData), [search, catalogData])
   const { getChips, matches, removeChip } = useMemo(() => createCatalogFilters(catalogData), [catalogData])
-  const allAges = new URLSearchParams(search).get('allAges') === '1'
-  const preferredBracket = !age && !allAges && !filters.ages?.length ? family.activeChild?.ageBracket : undefined
+  const params = new URLSearchParams(search)
+  const allAges = params.get('allAges') === '1'
+  const domainId = params.get('domain')
+  const bracketParam = params.get('bracket')
+  const selectedBracket = Object.hasOwn(ageLabels, bracketParam) ? bracketParam : null
+  const domain = framework.data?.domains.find(item => item.id === domainId)
+  const preferredBracket = !age && !selectedBracket && !allAges && !filters.ages?.length ? family.activeChild?.ageBracket : undefined
   const chips = getChips(filters)
   const items = activities.filter(activity => (!age || activity.ages.includes(age.id)) &&
-    (!preferredBracket || matchesAgeBracket(activity, preferredBracket)) && matches(activity, filters, query))
+    (!(selectedBracket || preferredBracket) || matchesAgeBracket(activity, selectedBracket || preferredBracket)) &&
+    (!domain || framework.data.activityDomains[activity.id]?.includes(domain.id)) &&
+    matches(activity, filters, query))
+  const waitingForDomain = domainId && (framework.loading || framework.error)
 
-  function catalogHref(value, selections, showAll = allAges) {
+  function catalogHref(value, selections, { showAll = allAges, skill = domainId, bracket = selectedBracket } = {}) {
     const params = new URLSearchParams(writeCatalogSearch(value, selections))
     if (showAll) params.set('allAges', '1')
+    if (skill) params.set('domain', skill)
+    if (bracket) params.set('bracket', bracket)
     return path + (params.size ? '?' + params : '')
   }
 
@@ -120,7 +82,7 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
     <section className={'catalog-banner ' + (age ? 'age-banner' : '')}>
       <div className="wrap">
         <div className="eyebrow"><Compass size={16}/> {age ? 'LEARNING / ' + age.label.toUpperCase() : 'THINKPLORE LEARNING'}</div>
-        <h1>{age ? age.title : 'Explore activities'}</h1>
+        <h1>{age ? age.title : selectedBracket ? `Activities for ages ${ageLabels[selectedBracket].replace(' years', '')}` : 'Explore activities'}</h1>
         <p>{age ? age.description : 'Find screen-free games, creative projects and hands-on activities to try with your child.'}</p>
         {age && <a className="text-link" href={catalogPath + '?allAges=1'}>Browse all ages <ChevronRight size={17}/></a>}
       </div>
@@ -129,7 +91,7 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
       {!age && family.activeChild && <div className="family-preference">
         <ActiveChildSelect family={family}/>
         {preferredBracket ? <span>{ageLabels[preferredBracket]}</span> : null}
-        {!filters.ages?.length && <Button variant="text" onClick={() => navigate(catalogHref(query, filters, !allAges))}>
+        {!selectedBracket && !filters.ages?.length && <Button variant="text" onClick={() => navigate(catalogHref(query, filters, { showAll: !allAges }))}>
           {allAges ? 'Use child age range' : 'Show all ages'}
         </Button>}
       </div>}
@@ -137,12 +99,23 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
         <label className="search-field"><Search size={21} aria-hidden="true"/><Input className="field-control--inline" type="search" aria-label="Search activities" placeholder="Search activities, skills or materials" value={query} onChange={event => changeSearch(event.target.value)} onBlur={() => { editingSearch.current = false }}/></label>
         <Button className="filter-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}><SlidersHorizontal size={18}/> Filters {chips.length > 0 && <span className="filter-count">{chips.length}</span>}</Button>
       </div>
+      {selectedBracket && <div className="chips">
+        <button className="chip" aria-label={`Remove age range ${ageLabels[selectedBracket]}`}
+          onClick={() => navigate(catalogHref(query, filters, { bracket: null, showAll: true }))}>{ageLabels[selectedBracket]} <X size={15}/></button>
+      </div>}
+      {domain && <div className="chips">
+        <button className="chip" aria-label={`Remove skill domain ${domain.label}`}
+          onClick={() => navigate(catalogHref(query, filters, { skill: null }))}>{domain.label} <X size={15}/></button>
+      </div>}
       {!!chips.length && <div className="chips" aria-label="Applied filters">{chips.map(chip => <button className="chip" key={chip.group + chip.id} aria-label={'Remove filter ' + chip.label} onClick={() => applyFilters(removeChip(filters, chip))}>{chip.label}<X size={15}/></button>)}<button className="plain-link" onClick={() => applyFilters({})}>Clear filters</button></div>}
-      <div className="results-line" role="status">{items.length} {items.length === 1 ? 'activity' : 'activities'}</div>
-      {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/>
-        : <Feedback title="No activities found" icon={Search} description="Try a different search or clear your filters.">
-          <Button variant="secondary" onClick={() => navigate(catalogHref('', {}))}>Clear search and filters</Button>
-        </Feedback>}
+      {waitingForDomain ? <LoadState label="skill domains" loading={framework.loading} error={framework.error} onRetry={framework.reload}/>
+        : <>
+          <div className="results-line" role="status">{items.length} {items.length === 1 ? 'activity' : 'activities'}</div>
+          {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/>
+            : <Feedback title="No activities found" icon={Search} description="Try a different search or clear your filters.">
+              <Button variant="secondary" onClick={() => navigate(catalogHref('', {}, { skill: null, bracket: null, showAll: true }))}>Clear search and filters</Button>
+            </Feedback>}
+        </>}
     </section>
     {open && <Filters dimensions={dimensions} taxonomy={taxonomy} applied={filters} onApply={draft => { applyFilters(draft); setOpen(false) }} onClose={() => setOpen(false)}/>}
   </>
@@ -209,11 +182,12 @@ function App() {
   const {
     catalog: catalogData, catalogError, catalogLoading, reloadCatalog, user, sessionLoading,
     sessionError, reloadSession, savedIds, entries, week, changeWeek, personalLoading,
-    personalError, reloadPersonal, hasScheduledActivities, register, login, logout, setSaved, addToPlan, setPlanDone,
+    personalError, reloadPersonal, register, login, logout, setSaved, addToPlan, setPlanDone,
     removeFromPlan, requestAccount,
   } = useThinkplore(catalogSource, { weeklyPlanEnabled })
   const { path, search, navigate } = useNavigation()
   const family = useFamily(user?.id, requestAccount)
+  const framework = useFramework(readFixtureFramework)
   const [action, setAction] = useState(null)
   const [notice, setNotice] = useState(null)
   const [pending, setPending] = useState(new Set())
@@ -237,8 +211,6 @@ function App() {
 
   const { ages = [] } = catalogData ?? {}
   const planEntries = entries.map(item => ({ ...item, activity: catalogData?.getBySlug(item.activityId) })).filter(item => item.activity)
-  const hasProgress = savedIds.length > 0 || hasScheduledActivities || entries.length > 0
-  const profile = user ? (hasProgress ? 'active' : 'new') : 'guest'
   const weekLabel = formatWeek(week)
   const accountBusy = Boolean(sessionLoading || (user && pending.has('logout')))
   const catalogStatus = catalogError || catalogLoading ? <LoadState label="activities" loading={catalogLoading} error={catalogError} onRetry={reloadCatalog}/> : null
@@ -250,6 +222,7 @@ function App() {
   const savePending = id => accountBusy || Boolean(sessionError) || Boolean(user && personalStatus) || pending.has(saveKey(id)) || pending.has('sign-in-save:' + id)
   const entryPending = id => accountBusy || pending.has(entryKey(id))
   const signIn = () => setAction({ type: 'auth' })
+  const createAccount = () => setAction({ type: 'auth', mode: 'register' })
   const browse = () => navigate(catalogPath)
 
   function showNotice(message, error = false) {
@@ -291,7 +264,9 @@ function App() {
     const origin = currentPath.current
     await (mode === 'register' ? register(credentials) : login(credentials))
     if (currentPath.current !== origin) return
-    setAction(requested.next === 'add' ? requested.planAction : null)
+    if (requested.next === 'add') setAction(requested.planAction)
+    else if (mode === 'register' && !requested.next) setAction({ type: 'welcome' })
+    else setAction(null)
     if (requested.next === 'save') {
       await runCommand('sign-in-save:' + requested.id, () => setSaved(requested.id, true),
         'Activity saved.', 'You’re signed in. Try saving the activity again.', { authTransition: true })
@@ -313,8 +288,10 @@ function App() {
     : null
   let page
   if (path === '/') {
-    page = <Home profile={profile} catalogData={catalogData} catalogStatus={catalogStatus} personalStatus={personalStatus}
-      saved={savedIds} onSave={save} savePending={savePending} entries={planEntries} weekLabel={weekLabel}/>
+    page = <Home user={user} family={family} framework={framework} catalogData={catalogData}
+      catalogStatus={catalogStatus} personalStatus={personalStatus} saved={savedIds} onSave={save}
+      savePending={savePending} entries={planEntries} weekLabel={weekLabel} weeklyPlanEnabled={weeklyPlanEnabled}
+      onCreateAccount={createAccount}/>
   } else if (path === '/account') {
     page = sessionStatus ? <section className="wrap account-page">{sessionStatus}</section>
       : <AccountPage key={user?.id} user={user} onSignIn={signIn} requestAccount={requestAccount}>
@@ -333,7 +310,7 @@ function App() {
       onOpen={id => navigate(activityPath(id))}/>
   } else if (path === catalogPath || age) {
     page = catalogStatus ? <section className="wrap catalog-section">{catalogStatus}</section>
-      : <Catalog key={path} age={age} path={path} search={search} navigate={navigate} catalogData={catalogData} family={family} saved={savedIds} onSave={save} savePending={savePending}/>
+      : <Catalog key={path} age={age} path={path} search={search} navigate={navigate} catalogData={catalogData} family={family} framework={framework} saved={savedIds} onSave={save} savePending={savePending}/>
   } else if (activity) {
     page = <Detail activity={activity} catalog={catalogData} saved={savedIds.includes(activity.id)} onSave={() => save(activity.id)}
       savePending={savePending(activity.id)} planPending={accountBusy || Boolean(sessionError) || Boolean(user && personalStatus) || entryPending(activity.id)}
@@ -355,7 +332,8 @@ function App() {
     </main>
     <footer className="site-footer"><div className="wrap footer-inner"><Brand/><span>Think. Play. Explore.</span></div></footer>
     <Toast notice={notice} onDismiss={() => setNotice(null)}/>
-    {action?.type === 'auth' && <AuthDialog initialMode="login" onClose={() => setAction(null)} onAuthenticate={authenticate}/>}
+    {action?.type === 'auth' && <AuthDialog initialMode={action.mode ?? 'login'} onClose={() => setAction(null)} onAuthenticate={authenticate}/>}
+    {action?.type === 'welcome' && <WelcomeDialog navigate={navigate} onClose={() => setAction(null)}/>}
     {weeklyPlanEnabled && action?.type === 'add' && user && <AddToPlanDialog action={action} onClose={() => setAction(null)} onAdd={confirmPlan}
       loading={personalLoading} loadError={personalError} onRetry={reloadPersonal}
       scheduledDay={action.week === week && entries.find(item => item.activityId === action.id)?.day}/>}

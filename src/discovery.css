@@ -1,0 +1,4 @@
+.home-discovery-grid { margin-top: var(--space-16); }
+.home-section > .family-select { margin-bottom: var(--space-16); }
+.skill-discovery { display: flex; flex-wrap: wrap; gap: var(--space-8); margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.skill-discovery .button { text-align: left; }
