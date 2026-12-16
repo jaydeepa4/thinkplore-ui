@@ -21,6 +21,10 @@ Run `npm test` to check the catalog interface. For a deterministic local catalog
 
 Home, Learning, and detail read the same catalog snapshot. Detail resolves the existing activity slug within that snapshot. When the Learning epics add pagination, the catalog list can adopt the planned `count`, `next`, `previous`, and `results` response. Direct detail loading will use the activity slug endpoint and keep its existing 404 behavior.
 
+## Design system preview
+
+With the Vite development server running, open [the design system preview](http://127.0.0.1:5175/dev/design-system) to review the approved fonts, semantic colors, and shared controls. The preview is available in development builds.
+
 ## Check the build
 
 ```sh

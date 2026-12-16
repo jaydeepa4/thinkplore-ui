@@ -1,25 +1,21 @@
 .activity-detail, .activity-plan {
-  width: min(calc(100% - 64px), 1160px);
+  width: var(--page-width);
   min-height: 55vh;
   margin: 0 auto;
   padding: 40px 0 84px;
-  color: var(--ink, #203d3b);
+  color: var(--color-text);
 }
 
-.activity-detail button, .activity-plan button {
-  font: inherit;
-  cursor: pointer;
-}
 
 .activity-detail h1, .activity-plan h1,
 .activity-detail h2, .activity-plan h2 {
-  font-family: var(--heading-font, 'Sora', sans-serif);
-  color: var(--dark-teal, #173f3a);
+  font-family: var(--font-heading);
+  color: var(--color-action);
 }
 
 .activity-detail h1, .activity-plan h1 {
   margin: 0;
-  font-size: clamp(2.55rem, 4.7vw, 4.7rem);
+  font-size: var(--font-h1-size);
   font-weight: 600;
   line-height: .99;
   letter-spacing: -.048em;
@@ -28,7 +24,7 @@
 
 .activity-detail h2, .activity-plan h2 {
   margin: 0;
-  font-size: clamp(1.23rem, 2vw, 1.65rem);
+  font-size: var(--font-h2-size);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -.025em;
@@ -42,7 +38,7 @@
   padding: .3rem 0;
   border: 0;
   background: transparent;
-  color: var(--dark-teal, #173f3a);
+  color: var(--color-action);
 }
 
 .activity-back:hover, .plan-row-title:hover {
@@ -72,7 +68,7 @@
   grid-template-columns: 1.04fr 1fr;
   overflow: hidden;
   border: 1px solid #e2e6dc;
-  border-radius: 24px;
+  border-radius: var(--radius-promotion);
   background: #fffefa;
 }
 
@@ -95,9 +91,9 @@
 
 .activity-detail-intro > p, .plan-hero > div > p {
   margin: 0;
-  color: #5f706b;
-  font-size: 1.05rem;
-  line-height: 1.65;
+  color: var(--color-text-muted);
+  font-size: var(--font-article-size);
+  line-height: var(--font-article-line);
 }
 
 .activity-detail-skills, .activity-detail-meta, .activity-actions, .plan-actions {
@@ -127,44 +123,11 @@
   gap: .35rem;
 }
 
-.activity-detail .activity-primary, .activity-detail .activity-secondary,
-.activity-plan .activity-primary, .activity-plan .activity-secondary {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: .5rem;
-  min-height: 44px;
-  padding: .65rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: .89rem;
-  font-weight: 700;
-}
 
-.activity-detail .activity-primary, .activity-plan .activity-primary {
-  background: var(--dark-teal, #173f3a);
-  color: white;
-}
 
-.activity-detail .activity-primary:hover:not(:disabled), .activity-plan .activity-primary:hover {
-  background: #315c50;
-}
 
-.activity-detail .activity-primary:disabled {
-  background: #e7ede5;
-  color: #345e54;
-  cursor: default;
-}
 
-.activity-detail .activity-secondary, .activity-plan .activity-secondary {
-  border-color: #d6dfd5;
-  background: #fffefa;
-  color: var(--dark-teal, #173f3a);
-}
 
-.activity-detail .activity-secondary:hover, .activity-plan .activity-secondary:hover {
-  background: #eef2eb;
-}
 
 .activity-detail-sections {
   display: grid;
@@ -262,7 +225,7 @@
   gap: 1.5rem;
   padding: clamp(1.8rem, 4vw, 3.3rem);
   border: 1px solid #dee8dd;
-  border-radius: 24px;
+  border-radius: var(--radius-promotion);
   background: #e9efe7;
 }
 
@@ -370,14 +333,6 @@
   border-top: 1px solid #e3e7df;
 }
 
-.plan-row input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
-  accent-color: #467869;
-  cursor: pointer;
-}
-
 .plan-thumbnail {
   width: 67px;
   height: 49px;
@@ -415,19 +370,12 @@
 }
 
 .plan-remove {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #62736b;
+  color: var(--color-text-muted);
 }
 
-.plan-remove:hover {
-  background: #f7eee8;
-  color: #9b4c40;
+.plan-remove:hover:not(:disabled) {
+  background: var(--color-error-surface);
+  color: var(--color-error);
 }
 
 .plan-empty {
@@ -463,11 +411,10 @@
 }
 
 @media (max-width: 540px) {
-  .activity-detail, .activity-plan { width: calc(100% - 32px); padding: 24px 0 56px; }
+  .activity-detail, .activity-plan { padding: 24px 0 56px; }
   .activity-detail-intro { padding: 1.25rem; }
   .plan-row { grid-template-columns: auto 49px minmax(0, 1fr) auto; gap: .55rem; padding: .75rem; }
   .plan-thumbnail { width: 49px; height: 42px; }
-  .plan-remove { width: 34px; height: 34px; }
 }
 
 @media print {

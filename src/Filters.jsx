@@ -1,5 +1,6 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
+import { Button, Checkbox, IconButton, Input } from './controls.jsx';
 import './filters.css';
 
 function copySelection(dimensions, selection = {}) {
@@ -25,9 +26,8 @@ function GoalGroup({ group, visibleChildren, selected, expanded, onExpand, onSel
     <div className="tp-goal-group">
       <div className="tp-goal-group-row">
         <label className="tp-goal-group-choice">
-          <input
+          <Checkbox
             ref={checkbox}
-            type="checkbox"
             checked={all}
             aria-describedby={`${childrenId}-status`}
             onChange={() => onSelect(childIds, !all)}
@@ -37,22 +37,20 @@ function GoalGroup({ group, visibleChildren, selected, expanded, onExpand, onSel
         <span className="tp-goal-status" data-status={status} id={`${childrenId}-status`}>
           {status}
         </span>
-        <button
-          type="button"
-          className="tp-filter-icon tp-expand-goals"
+        <IconButton
+          className="tp-expand-goals"
           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${group.label}`}
           aria-expanded={expanded}
           aria-controls={childrenId}
           onClick={onExpand}
         >
           <ChevronDown size={17} aria-hidden="true" />
-        </button>
+        </IconButton>
       </div>
       <div className="tp-goal-children" id={childrenId} hidden={!expanded}>
         {visibleChildren.map(({ id, label }) => (
           <label key={id} className="tp-goal-child">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={selected.includes(id)}
               onChange={(event) => onSelect([id], event.currentTarget.checked)}
             />
@@ -143,9 +141,9 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
       >
         <header className="tp-filter-header">
           <h2 id={`${instanceId}-title`}>Filters</h2>
-          <button ref={closeButton} className="tp-filter-icon tp-close-filters" type="button" aria-label="Close filters" onClick={onClose}>
+          <IconButton ref={closeButton} className="tp-close-filters" aria-label="Close filters" onClick={onClose}>
             <X size={22} aria-hidden="true" />
-          </button>
+          </IconButton>
         </header>
 
         <div className="tp-filter-body">
@@ -155,8 +153,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
               <div className="tp-filter-options">
                 {options.map((option) => (
                   <label key={option.id} className="tp-filter-option">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={draft[id].includes(option.id)}
                       onChange={(event) => select(id, [option.id], event.currentTarget.checked)}
                     />
@@ -171,7 +168,8 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
             <legend>Learning goals</legend>
             <div className="tp-goal-search">
               <Search size={17} aria-hidden="true" />
-              <input
+              <Input
+                className="field-control--inline"
                 ref={searchInput}
                 type="text"
                 aria-label="Search learning goals"
@@ -183,9 +181,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
                 }}
               />
               {search && (
-                <button
-                  type="button"
-                  className="tp-filter-icon tp-clear-goal-search"
+                <IconButton
                   aria-label="Clear goal search"
                   onClick={() => {
                     changeSearch('');
@@ -193,7 +189,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
                   }}
                 >
                   <X size={15} aria-hidden="true" />
-                </button>
+                </IconButton>
               )}
             </div>
             <div className="tp-goal-groups">
@@ -219,8 +215,8 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
         </div>
 
         <footer className="tp-filter-footer">
-          <button type="button" className="tp-reset-filters" onClick={clearFilters}>Reset</button>
-          <button type="submit" className="tp-apply-filters">Apply filters</button>
+          <Button variant="secondary" onClick={clearFilters}>Reset</Button>
+          <Button type="submit" className="tp-apply-filters">Apply filters</Button>
         </footer>
       </form>
     </dialog>

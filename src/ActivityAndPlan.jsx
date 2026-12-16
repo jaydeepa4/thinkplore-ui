@@ -3,6 +3,7 @@ import {
   ArrowLeft, ArrowRight, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Download,
   FolderOpen, Lightbulb, ListChecks, Plus, Printer, Sprout, Target, Trash2, Users,
 } from 'lucide-react';
+import { Button, Checkbox, IconButton } from './controls.jsx';
 import './activity-plan.css';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -103,13 +104,13 @@ export function Detail({ activity, catalog, saved, onSave, onAdd, planned, onBro
             {format && <span><ListChecks size={16} /> {format}</span>}
           </div>
           <div className="activity-actions">
-            <button className="activity-primary" type="button" onClick={() => onAdd()} disabled={planned || planPending}>
+            <Button onClick={() => onAdd()} disabled={planned || planPending}>
               {planned ? <Check size={17} /> : <Plus size={17} />}
               {planned ? 'In your weekly plan' : 'Add to weekly plan'}
-            </button>
-            <button className="activity-secondary" aria-pressed={Boolean(saved)} type="button" disabled={savePending} onClick={() => onSave()}>
+            </Button>
+            <Button variant="secondary" aria-pressed={Boolean(saved)} disabled={savePending} onClick={() => onSave()}>
               <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save activity'}
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -152,9 +153,9 @@ export function Detail({ activity, catalog, saved, onSave, onAdd, planned, onBro
             <section className="activity-panel activity-printable">
               <h2><Printer size={21} /> Printable activity</h2>
               <p>Download the activity sheet to print or use offline.</p>
-              <button className="activity-secondary" type="button" onClick={() => downloadPrintable(activity)}>
+              <Button variant="secondary" onClick={() => downloadPrintable(activity)}>
                 <Download size={17} /> Download printable
-              </button>
+              </Button>
             </section>
           )}
         </aside>
@@ -185,16 +186,16 @@ export function Plan({
         </div>
         {!status && !!entries.length && (
           <div className="plan-actions">
-            <button className="activity-secondary" type="button" onClick={() => window.print()}><Printer size={17} /> Print plan</button>
-            <button className="activity-primary" type="button" onClick={() => onAddMore()}><Plus size={17} /> Add activities</button>
+            <Button variant="secondary" onClick={() => window.print()}><Printer size={17} /> Print plan</Button>
+            <Button onClick={() => onAddMore()}><Plus size={17} /> Add activities</Button>
           </div>
         )}
       </header>
       {authenticated && (
         <div className="plan-week-control" role="group" aria-label="Choose a week">
-          <button className="icon-button" type="button" aria-label="Previous week" onClick={() => onChangeWeek(-1)}><ChevronLeft size={21} /></button>
+          <IconButton aria-label="Previous week" onClick={() => onChangeWeek(-1)}><ChevronLeft size={21} /></IconButton>
           <strong aria-live="polite">{weekLabel}</strong>
-          <button className="icon-button" type="button" aria-label="Next week" onClick={() => onChangeWeek(1)}><ChevronRight size={21} /></button>
+          <IconButton aria-label="Next week" onClick={() => onChangeWeek(1)}><ChevronRight size={21} /></IconButton>
         </div>
       )}
       {status ?? (entries.length ? (
@@ -210,8 +211,7 @@ export function Plan({
                 <ul>
                   {groupedEntries[day].map(({ activity, done }) => (
                     <li className={`plan-row${done ? ' plan-row-done' : ''}`} key={activity.id}>
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={Boolean(done)}
                         aria-label={`Mark ${activity.title} as ${done ? 'incomplete' : 'complete'}`}
                         onChange={() => onToggle(activity.id, !done)}
@@ -225,15 +225,14 @@ export function Plan({
                         ) : <strong>{activity.title}</strong>}
                         <span><Clock size={14} /> {activity.minutes} min</span>
                       </div>
-                      <button
-                        type="button"
+                      <IconButton
                         className="plan-remove"
                         onClick={() => onRemove(activity.id)}
-                        disabled={entryPending(activity.id)}
+                        pending={entryPending(activity.id)}
                         aria-label={`Remove ${activity.title} from weekly plan`}
                       >
                         <Trash2 size={17} />
-                      </button>
+                      </IconButton>
                     </li>
                   ))}
                 </ul>
@@ -247,8 +246,8 @@ export function Plan({
           <h2>{authenticated ? 'Your week is a blank canvas' : 'Make a plan for your week'}</h2>
           <p>{authenticated ? 'Find something that sparks curiosity and add it to your weekly plan.' : 'Sign in to save activities to your plan and keep track of what you’ve tried.'}</p>
           <div className="plan-actions">
-            {!authenticated && <button className="activity-primary" type="button" onClick={onSignIn}>Sign in</button>}
-            <button className={authenticated ? 'activity-primary' : 'activity-secondary'} type="button" onClick={onAddMore}>Browse activities <ArrowRight size={17} /></button>
+            {!authenticated && <Button onClick={onSignIn}>Sign in</Button>}
+            <Button variant={authenticated ? 'primary' : 'secondary'} onClick={onAddMore}>Browse activities <ArrowRight size={17} /></Button>
           </div>
         </section>
       ))}

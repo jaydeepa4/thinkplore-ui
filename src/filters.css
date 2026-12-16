@@ -11,8 +11,8 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  color: var(--ink, #182f2d);
-  background: var(--cream, #fbf8ef);
+  color: var(--color-text);
+  background: var(--color-page);
   box-shadow: -16px 0 56px #142c2630;
 }
 
@@ -37,7 +37,7 @@
 }
 
 .tp-filter-header {
-  border-bottom: 1px solid #d9ddd2;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .tp-filter-header h2 {
@@ -47,27 +47,9 @@
   line-height: 1.3;
 }
 
-.tp-filter-icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 9px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.tp-filter-icon:hover {
-  background: #e7eee7;
-}
-
 .tp-close-filters {
-  border: 1px solid #d9ddd2;
-  background: #fffdf6;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .tp-filter-body {
@@ -104,14 +86,14 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: var(--control-target);
   box-sizing: border-box;
   padding: 6px 10px;
-  border: 1px solid #d9ddd2;
+  border: 1px solid var(--color-border);
   border-radius: 9px;
   font-size: 0.875rem;
   line-height: 1.3;
-  background: #fffdf6;
+  background: var(--color-surface);
   cursor: pointer;
 }
 
@@ -121,51 +103,23 @@
   background: #e9f3ec;
 }
 
-.tp-filter-panel input[type='checkbox'] {
-  flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--dark-teal, #12574d);
-  cursor: pointer;
-}
-
 .tp-goal-search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 0 10px 0 12px;
-  border: 1px solid #d9ddd2;
-  border-radius: 9px;
-  color: #4d6e65;
-  background: #fffdf6;
+  gap: var(--space-8);
+  min-height: var(--control-target);
+  padding-inline: var(--space-12);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-input);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
 }
+
+.tp-goal-search .field-control { flex: 1; }
 
 .tp-goal-search:focus-within {
-  outline: 2px solid var(--dark-teal, #12574d);
-  outline-offset: 2px;
-}
-
-.tp-goal-search > input {
-  flex: 1;
-  min-width: 0;
-  min-height: 42px;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--ink, #182f2d);
-  font: inherit;
-}
-
-.tp-goal-search > input::placeholder {
-  color: #58736a;
-}
-
-.tp-clear-goal-search {
-  width: 32px;
-  height: 32px;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .tp-goal-groups {
@@ -176,16 +130,16 @@
 
 .tp-goal-group {
   overflow: hidden;
-  border: 1px solid #d9ddd2;
+  border: 1px solid var(--color-border);
   border-radius: 9px;
-  background: #fffdf6;
+  background: var(--color-surface);
 }
 
 .tp-goal-group-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-right: 4px;
+  padding-right: var(--space-8);
 }
 
 .tp-goal-group-choice {
@@ -235,7 +189,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  min-height: 38px;
+  min-height: var(--control-target);
   font-size: 0.875rem;
   cursor: pointer;
 }
@@ -249,44 +203,12 @@
 .tp-filter-footer {
   justify-content: flex-end;
   padding-bottom: max(18px, env(safe-area-inset-bottom));
-  border-top: 1px solid #d9ddd2;
+  border-top: 1px solid var(--color-border);
 }
 
-.tp-reset-filters,
-.tp-apply-filters {
-  min-height: 44px;
-  padding: 9px 17px;
-  border: 1px solid #b3c2b3;
-  border-radius: 9px;
-  color: inherit;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 750;
-  background: #fffdf6;
-  cursor: pointer;
-}
-
-.tp-reset-filters:hover {
-  background: #e9f3ec;
-}
-
-.tp-apply-filters {
-  border-color: var(--dark-teal, #12574d);
-  color: white;
-  background: var(--dark-teal, #12574d);
-}
-
-.tp-apply-filters:hover {
-  background: color-mix(in srgb, var(--dark-teal, #12574d) 86%, black);
-}
-
-.tp-filter-icon:focus-visible,
-.tp-filter-option:has(input:focus-visible),
-.tp-filter-panel input[type='checkbox']:focus-visible,
-.tp-reset-filters:focus-visible,
-.tp-apply-filters:focus-visible {
-  outline: 2px solid var(--dark-teal, #12574d);
-  outline-offset: 2px;
+.tp-filter-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .tp-filter-option input[type='checkbox']:focus-visible {

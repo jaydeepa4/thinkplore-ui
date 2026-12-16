@@ -1,0 +1,14 @@
+.design-system { display: grid; gap: var(--space-32); padding-block: var(--space-32); }
+.design-system section { display: grid; gap: var(--space-12); }
+.design-display { font: 700 var(--font-display-size)/1.15 var(--font-heading); color: var(--color-text); }
+.design-muted { font-size: var(--font-small-size); line-height: var(--font-small-line); }
+.design-swatches, .design-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; }
+.design-swatches li { padding: var(--space-12); border-radius: var(--radius-card); list-style: none; }
+.design-surface { background: var(--color-surface); border: 1px solid var(--color-border); }
+.design-action { background: var(--color-action); color: var(--color-surface); }
+.design-error { background: var(--color-error-surface); color: var(--color-error); }
+.design-form { display: grid; gap: var(--space-8); max-width: 26rem; }
+.design-form label { font-weight: 600; }
+.design-form .button { justify-self: start; margin-top: var(--space-8); }
+.design-checkbox { display: flex; align-items: center; gap: var(--space-8); min-height: var(--control-target); }
+.design-error-text { color: var(--color-error); }

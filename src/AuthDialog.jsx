@@ -1,5 +1,6 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Compass, LoaderCircle, X } from 'lucide-react'
+import { Button, IconButton, Input } from './controls.jsx'
 import './auth-dialog.css'
 
 export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
@@ -66,9 +67,9 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
     onClick={event => { if (event.target === event.currentTarget) dismiss() }}
   >
     <div className="auth-dialog-content">
-      <button type="button" className="icon-button auth-dialog-close" onClick={dismiss} aria-label="Close sign-in dialog" disabled={submitting}>
+      <IconButton className="auth-dialog-close" onClick={dismiss} aria-label="Close sign-in dialog" disabled={submitting}>
         <X size={21} aria-hidden="true" />
-      </button>
+      </IconButton>
       <span className="auth-dialog-mark" aria-hidden="true"><Compass size={27} strokeWidth={2.1} /></span>
       <h2 id={id + '-title'}>{registering ? 'Create your account' : 'Sign in to Thinkplore'}</h2>
       <p id={id + '-intro'} className="auth-dialog-intro">Save activities you want to try and build a learning plan for the week.</p>
@@ -77,7 +78,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
         {error && !hasFieldError && <p className="auth-dialog-error auth-dialog-form-error" role="alert">{error.message}</p>}
         <div className="auth-dialog-field">
           <label htmlFor={id + '-username'}>Username</label>
-          <input
+          <Input
             ref={usernameRef}
             id={id + '-username'}
             name="username"
@@ -93,7 +94,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
         </div>
         {registering && <div className="auth-dialog-field">
           <label htmlFor={id + '-email'}>Email address</label>
-          <input
+          <Input
             id={id + '-email'}
             name="email"
             type="email"
@@ -106,7 +107,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
         </div>}
         <div className="auth-dialog-field">
           <label htmlFor={id + '-password'}>Password</label>
-          <input
+          <Input
             key={mode}
             id={id + '-password'}
             name="password"
@@ -121,18 +122,18 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
             ? <p className="auth-dialog-error" id={id + '-password-error'} role="alert">{fields.password}</p>
             : registering && <p className="auth-dialog-hint" id={id + '-password-hint'}>Use at least 8 characters.</p>}
         </div>
-        <button type="submit" className="button primary auth-dialog-submit" disabled={submitting}>
+        <Button type="submit" className="auth-dialog-submit" pending={submitting}>
           {submitting
             ? <><LoaderCircle className="auth-dialog-spinner" size={17} aria-hidden="true" /> {registering ? 'Creating account…' : 'Signing in…'}</>
             : <>{registering ? 'Create account' : 'Sign in'} <ArrowRight size={17} aria-hidden="true" /></>}
-        </button>
+        </Button>
       </form>
 
       <p className="auth-dialog-switch">
         {registering ? 'Already have an account?' : 'New to Thinkplore?'}{' '}
-        <button type="button" className="plain-link" onClick={switchMode} disabled={submitting}>
+        <Button variant="text" onClick={switchMode} disabled={submitting}>
           {registering ? 'Sign in' : 'Create an account'}
-        </button>
+        </Button>
       </p>
     </div>
   </dialog>

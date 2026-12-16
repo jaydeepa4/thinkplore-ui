@@ -1,0 +1,101 @@
+/* Thinkplore Brand v1 · references/design-tokens.json */
+:root {
+  --teal-50: #eff9f7;
+  --teal-100: #d8f0ec;
+  --teal-300: #76c7bf;
+  --teal-500: #168c85;
+  --teal-700: #116d68;
+  --teal-900: #084d49;
+  --coral-50: #fff3ef;
+  --coral-100: #ffe0d7;
+  --coral-300: #f7aa98;
+  --coral-500: #f27d69;
+  --coral-700: #b84d3b;
+  --coral-900: #792c24;
+  --sunshine-50: #fff9e9;
+  --sunshine-100: #fff0c5;
+  --sunshine-300: #f9dc8d;
+  --sunshine-500: #f4c95d;
+  --sunshine-700: #946911;
+  --sunshine-900: #62470f;
+  --sky-50: #f0f7fe;
+  --sky-100: #dcecfb;
+  --sky-300: #accfed;
+  --sky-500: #77a8d8;
+  --sky-700: #356f9d;
+  --sky-900: #244d70;
+  --neutral-50: #faf7f0;
+  --neutral-100: #f1ece3;
+  --neutral-300: #d5d0c6;
+  --neutral-500: #969f9d;
+  --neutral-700: #52666a;
+  --neutral-900: #263b40;
+
+  --color-page: var(--neutral-50);
+  --color-surface: #ffffff;
+  --color-border: var(--neutral-300);
+  --color-text: var(--neutral-900);
+  --color-text-muted: var(--neutral-700);
+  --color-action: var(--teal-700);
+  --color-action-hover: var(--teal-900);
+  --color-action-tint: var(--teal-50);
+  --color-focus: var(--teal-700);
+  --color-input-border: var(--neutral-700);
+  --color-error: var(--coral-900);
+  --color-error-surface: var(--coral-50);
+
+  --font-heading: "Sora", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-body-size: 1rem;
+  --font-body-line: 1.65;
+  --font-article-size: 1.0625rem;
+  --font-article-line: 1.7;
+  --font-small-size: .875rem;
+  --font-small-line: 1.5;
+  --font-button-size: .875rem;
+  --font-button-weight: 600;
+  --font-nav-size: .875rem;
+  --font-nav-weight: 600;
+  --font-display-size: 2rem;
+  --font-h1-size: 1.75rem;
+  --font-h2-size: 1.5rem;
+  --font-h3-size: 1.25rem;
+  --font-h4-size: 1.125rem;
+
+  --space-4: .25rem;
+  --space-8: .5rem;
+  --space-12: .75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-40: 2.5rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --radius-button: 10px;
+  --radius-input: 8px;
+  --radius-card: 16px;
+  --radius-featured-card: 20px;
+  --radius-dialog: 20px;
+  --radius-promotion: 24px;
+  --control-target: 44px;
+  --control-large: 48px;
+  --page-gutter: var(--space-16);
+  --page-max: 1200px;
+  --page-width: min(var(--page-max), calc(100% - var(--page-gutter) - var(--page-gutter)));
+}
+
+/* Media queries use the approved tablet and desktop breakpoints. */
+@media (min-width: 768px) {
+  :root { --page-gutter: var(--space-24); }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --page-gutter: var(--space-32);
+    --font-display-size: 2.5rem;
+    --font-h1-size: 2rem;
+    --font-h2-size: 1.625rem;
+    --font-h3-size: 1.375rem;
+  }
+}

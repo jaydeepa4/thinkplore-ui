@@ -12,6 +12,7 @@ import Filters from './Filters.jsx'
 import { ActivityImage, Detail, Plan, weekdays } from './ActivityAndPlan.jsx'
 import AuthDialog from './AuthDialog.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
+import { Button, ButtonLink, IconButton, Input, Select } from './controls.jsx'
 import './styles.css'
 
 const catalogSource = import.meta.env.DEV && import.meta.env.VITE_CATALOG_SOURCE === 'fixture'
@@ -54,7 +55,7 @@ function Navigation({ path, ages, user, sessionLoading, sessionError, onSignIn, 
   return <header className="site-header">
     <div className="wrap nav-shell">
       <Brand/>
-      <button className="mobile-toggle icon-button" aria-expanded={mobile} aria-controls="site-nav" aria-label={mobile ? 'Close navigation' : 'Open navigation'} onClick={() => setMobile(!mobile)}>{mobile ? <X/> : <Menu/>}</button>
+      <IconButton className="mobile-toggle" aria-expanded={mobile} aria-controls="site-nav" aria-label={mobile ? 'Close navigation' : 'Open navigation'} onClick={() => setMobile(!mobile)}>{mobile ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</IconButton>
       <nav id="site-nav" className={mobile ? 'main-nav open' : 'main-nav'} aria-label="Main navigation">
         <a href={href('/')} aria-current={path === '/' ? 'page' : undefined}>Home</a>
         <div className="learning-menu">
@@ -70,10 +71,10 @@ function Navigation({ path, ages, user, sessionLoading, sessionError, onSignIn, 
         <a className="plan-link" href={href(planPath)} aria-label="My Learning Plan" aria-current={path === planPath ? 'page' : undefined}><CalendarDays size={18}/><span>My Plan</span></a>
         {user ? <>
           <span className="account-name" title={user.username}>{user.username}</span>
-          <button className="button secondary account-button" type="button" onClick={onSignOut} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+          <Button variant="secondary" className="account-button" onClick={onSignOut} pending={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>
         </> : sessionLoading ? <span className="account-status" role="status">Checking account…</span>
-          : sessionError ? <button className="button secondary account-button" type="button" onClick={onRetry}>Retry account</button>
-          : <button className="button secondary account-button" type="button" onClick={onSignIn}>Sign in</button>}
+          : sessionError ? <Button variant="secondary" className="account-button" onClick={onRetry}>Retry account</Button>
+          : <Button variant="secondary" className="account-button" onClick={onSignIn}>Sign in</Button>}
       </div>
     </div>
   </header>
@@ -82,7 +83,7 @@ function Navigation({ path, ages, user, sessionLoading, sessionError, onSignIn, 
 function ActivityCard({ activity, saved, onSave, pending }) {
   return <article className="activity-card">
     <a className="card-photo" href={href(activityPath(activity.id))} aria-label={activity.title}><ActivityImage activity={activity}/></a>
-    <button className={saved ? 'icon-button card-save saved' : 'icon-button card-save'} aria-pressed={saved} disabled={pending} aria-label={saved ? 'Unsave ' + activity.title : 'Save ' + activity.title} onClick={() => onSave(activity.id)}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></button>
+    <IconButton className={saved ? 'card-save saved' : 'card-save'} aria-pressed={saved} disabled={pending} aria-label={saved ? 'Unsave ' + activity.title : 'Save ' + activity.title} onClick={() => onSave(activity.id)}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></IconButton>
     <div className="card-body">
       <div className="card-meta"><span>{activity.ages.map(age => age.replace('-', '–')).join(' / ')} years</span><span><Clock3 size={15}/> {activity.minutes} min</span></div>
       <h3><a href={href(activityPath(activity.id))}>{activity.title}</a></h3>
@@ -105,7 +106,7 @@ function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSa
         <div className="eyebrow"><Sparkles size={16}/> {guest ? 'SCREEN-FREE LEARNING THROUGH PLAY' : profile === 'active' ? 'YOUR THINKPLORE HOME' : 'WELCOME TO THINKPLORE'}</div>
         <h1>{guest ? <>Think. Play.<br/><em>Explore.</em></> : profile === 'active' ? <>Make time<br/> <em>for play.</em></> : <>Small moments.<br/><em>Big discoveries.</em></>}</h1>
         <p>{guest ? 'Simple, hands-on activities for curious kids and the grown-ups who guide them.' : profile === 'active' ? 'Pick up where you left off or find something new to do together.' : 'Find an activity for your child’s age, then save a favorite or add it to your week.'}</p>
-        <div className="hero-actions"><a className="button primary" href={href(catalog)}>Explore activities</a>{!guest && <a className="button secondary" href={href(planPath)}>View my plan</a>}</div>
+        <div className="hero-actions"><ButtonLink variant="primary" href={href(catalog)}>Explore activities</ButtonLink>{!guest && <ButtonLink variant="secondary" href={href(planPath)}>View my plan</ButtonLink>}</div>
       </div>
       <div className="hero-visual"><img src={imageBase + 'activity-0.webp'} alt="Hands folding colorful paper boats together"/><span className="hero-sticker" aria-hidden="true"><Compass size={31}/></span></div>
     </section>
@@ -121,7 +122,7 @@ function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSa
         <div className="section-heading"><div><h2>{guest ? 'A few ideas to get you started' : 'Saved activities'}</h2></div>{guest && <a className="text-link" href={href(catalog)}>View all <ChevronRight size={17}/></a>}</div>
         {personalStatus && !guest ? personalStatus : guest || saved.length ? (
           <ActivityGrid items={guest ? featured : activities.filter(item => saved.includes(item.id))} saved={saved} onSave={onSave} savePending={savePending}/>
-        ) : <div className="empty"><Bookmark/><h3>No saved activities yet</h3><p>Save activities you’d like to come back to.</p><a className="button secondary" href={href(catalog)}>Browse activities</a></div>}
+        ) : <div className="empty"><Bookmark/><h3>No saved activities yet</h3><p>Save activities you’d like to come back to.</p><ButtonLink variant="secondary" href={href(catalog)}>Browse activities</ButtonLink></div>}
       </section>
     </>}
   </>
@@ -146,19 +147,19 @@ function Catalog({ age, catalogData, saved, onSave, savePending }) {
     </section>
     <section className="wrap catalog-section" aria-label="Activity catalog">
       <div className="catalog-controls">
-        <label className="search-field"><Search size={21}/><input type="search" aria-label="Search activities" placeholder="Search activities, skills or materials" value={query} onChange={event => setQuery(event.target.value)}/></label>
-        <button className="button primary filter-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}><SlidersHorizontal size={18}/> Filters {chips.length > 0 && <span className="filter-count">{chips.length}</span>}</button>
+        <label className="search-field"><Search size={21} aria-hidden="true"/><Input className="field-control--inline" type="search" aria-label="Search activities" placeholder="Search activities, skills or materials" value={query} onChange={event => setQuery(event.target.value)}/></label>
+        <Button className="filter-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}><SlidersHorizontal size={18}/> Filters {chips.length > 0 && <span className="filter-count">{chips.length}</span>}</Button>
       </div>
       {!!chips.length && <div className="chips" aria-label="Applied filters">{chips.map(chip => <button className="chip" key={chip.group + chip.id} aria-label={'Remove filter ' + chip.label} onClick={() => setApplied(removeChip(applied, chip))}>{chip.label}<X size={15}/></button>)}<button className="plain-link" onClick={() => setApplied({})}>Clear filters</button></div>}
       <div className="results-line" role="status">{items.length} {items.length === 1 ? 'activity' : 'activities'}</div>
-      {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/> : <div className="empty"><Search/><h2>No activities found</h2><p>Try a different search or clear your filters.</p><button className="button secondary" onClick={() => { setApplied({}); setQuery('') }}>Clear search and filters</button></div>}
+      {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/> : <div className="empty"><Search/><h2>No activities found</h2><p>Try a different search or clear your filters.</p><Button variant="secondary" onClick={() => { setApplied({}); setQuery('') }}>Clear search and filters</Button></div>}
     </section>
     {open && <Filters dimensions={dimensions} taxonomy={taxonomy} applied={applied} onApply={draft => { setApplied(draft); setOpen(false) }} onClose={() => setOpen(false)}/>}
   </>
 }
 
 function Placeholder({ title, description }) {
-  return <section className="wrap placeholder"><div className="eyebrow"><Compass size={16}/> THINKPLORE</div><h1>{title}</h1><p>{description}</p><p>This area is a preview placeholder. Learning is ready to explore.</p><a className="button primary" href={href(catalog)}>Explore Learning</a></section>
+  return <section className="wrap placeholder"><div className="eyebrow"><Compass size={16}/> THINKPLORE</div><h1>{title}</h1><p>{description}</p><p>This area is a preview placeholder. Learning is ready to explore.</p><ButtonLink variant="primary" href={href(catalog)}>Explore Learning</ButtonLink></section>
 }
 
 function errorMessage(error, fallback) {
@@ -170,7 +171,7 @@ function LoadState({ loading, error, label, onRetry }) {
     return <div className="empty load-state">
       <h2>Couldn’t load {label}</h2>
       <p role="alert">{errorMessage(error, 'Try again in a moment.')}</p>
-      <button className="button secondary" onClick={onRetry}>Try again</button>
+      <Button variant="secondary" onClick={onRetry}>Try again</Button>
     </div>
   }
   if (loading) return <div className="empty load-state" role="status">Loading {label}…</div>
@@ -219,22 +220,22 @@ function AddToPlanDialog({ action, onClose, onAdd, loading, loadError, scheduled
     onCancel={event => { event.preventDefault(); if (!submitting) onClose() }}
     onClick={event => { if (!submitting && event.target === event.currentTarget) onClose() }}>
     <form className="action-inner" onSubmit={submit}>
-      <button className="icon-button close-action" aria-label="Close" type="button" onClick={onClose} disabled={submitting}><X size={21}/></button>
+      <IconButton className="close-action" aria-label="Close" onClick={onClose} disabled={submitting}><X size={21}/></IconButton>
       <h2 id="action-title">Add to your week</h2>
       <p>{action.title} · {formatWeek(action.week)}</p>
       {(loading || loadError) ? <>
         {loadError ? <p className="action-error" role="alert">{errorMessage(loadError, 'Couldn’t check your plan.')}</p>
           : <p role="status">Checking your plan…</p>}
-        {loadError && <button className="button secondary" type="button" onClick={onRetry}>Try again</button>}
+        {loadError && <Button variant="secondary" onClick={onRetry}>Try again</Button>}
       </> : scheduledDay ? <>
         <p>This activity is already on your plan for {scheduledDay}.</p>
-        <button className="button primary" type="button" onClick={onClose}>Done</button>
+        <Button onClick={onClose}>Done</Button>
       </> : <>
-        <label>Day of the week<select ref={select} value={day} disabled={submitting} onChange={event => setDay(event.target.value)}>
+        <label>Day of the week<Select ref={select} value={day} disabled={submitting} onChange={event => setDay(event.target.value)}>
           {weekdays.map(value => <option key={value}>{value}</option>)}
-        </select></label>
+        </Select></label>
         {error && <p className="action-error" role="alert">{error}</p>}
-        <button className="button primary" disabled={submitting}>{submitting ? 'Adding activity…' : 'Add to plan'}</button>
+        <Button type="submit" pending={submitting}>{submitting ? 'Adding activity…' : 'Add to plan'}</Button>
       </>}
     </form>
   </dialog>
@@ -384,7 +385,7 @@ function App() {
     </main>
     <footer className="site-footer"><div className="wrap footer-inner"><Brand/><span>Think. Play. Explore.</span></div></footer>
     <div role="status" className={notice ? 'toast' + (notice.error ? ' toast-error' : '') : 'visually-hidden'}>
-      {notice?.message}{notice && <button className="icon-button" aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={16}/></button>}
+      {notice?.message}{notice && <IconButton aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={16}/></IconButton>}
     </div>
     {action?.type === 'auth' && <AuthDialog initialMode="login" onClose={() => setAction(null)} onAuthenticate={authenticate}/>}
     {action?.type === 'add' && user && <AddToPlanDialog action={action} onClose={() => setAction(null)} onAdd={confirmPlan}
@@ -393,4 +394,9 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')).render(<App/>)
+const root = createRoot(document.getElementById('root'))
+if (import.meta.env.DEV && location.pathname === '/dev/design-system') {
+  import('./DesignSystem.jsx').then(({ default: DesignSystem }) => root.render(<DesignSystem/>))
+} else {
+  root.render(<App/>)
+}
