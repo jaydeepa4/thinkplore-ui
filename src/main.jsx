@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ChevronRight, Compass, Search, SlidersHorizontal } from 'lucide-react'
+import { ChevronRight, Compass, Search, SlidersHorizontal, X } from 'lucide-react'
 import '@fontsource/sora/latin-600.css'
 import '@fontsource/sora/latin-700.css'
 import '@fontsource/dm-sans/latin-400.css'
