@@ -9,11 +9,13 @@ function AccountForm({ onSubmit, label, children, onDone }) {
   async function submit(event) {
     event.preventDefault()
     if (pending.current) return
-    const values = Object.fromEntries(new FormData(event.currentTarget))
+    const form = event.currentTarget
+    const values = Object.fromEntries(new FormData(form))
     pending.current = true
     setState({ pending: true })
     try {
       const message = await onSubmit(values)
+      form.querySelectorAll('input[type="password"]').forEach(input => { input.value = '' })
       setState({ message })
       onDone?.()
     } catch (error) {
@@ -44,7 +46,9 @@ export function AccountPage({ user, onSignIn, requestAccount, children }) {
     <section className="account-panel">
       <h2>Account information</h2>
       <AccountForm label="Save changes" onSubmit={async values => {
-        await requestAccount('/account/', { method: 'PATCH', body: values })
+        const { currentPassword, ...fields } = values
+        if (currentPassword) fields.currentPassword = currentPassword
+        await requestAccount('/account/', { method: 'PATCH', body: fields })
         return 'Account information saved.'
       }}>
         <AccountField label="Display name" name="displayName" defaultValue={user.displayName} maxLength={150}/>
