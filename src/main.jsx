@@ -14,6 +14,10 @@ import AuthDialog from './AuthDialog.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
 import './styles.css'
 
+const catalogSource = import.meta.env.DEV && import.meta.env.VITE_CATALOG_SOURCE === 'fixture'
+  ? { load: async () => (await import('./catalogFixture.js')).fixtureCatalog.load() }
+  : undefined
+
 const catalog = '/learning/activities'
 const planPath = '/my-learning-plan'
 const destinations = [
@@ -242,7 +246,7 @@ function App() {
     sessionError, reloadSession, savedIds, entries, week, changeWeek, personalLoading,
     personalError, reloadPersonal, hasScheduledActivities, register, login, logout, setSaved, addToPlan, setPlanDone,
     removeFromPlan,
-  } = useThinkplore()
+  } = useThinkplore(catalogSource)
   const [path, setPath] = useState(() => location.hash.slice(1) || '/')
   const [action, setAction] = useState(null)
   const [notice, setNotice] = useState(null)
@@ -266,9 +270,8 @@ function App() {
     return () => window.removeEventListener('hashchange', route)
   }, [])
 
-  const { ages = [], activities = [] } = catalogData ?? {}
-  const activityById = useMemo(() => new Map(activities.map(item => [item.id, item])), [activities])
-  const planEntries = entries.map(item => ({ ...item, activity: activityById.get(item.activityId) })).filter(item => item.activity)
+  const { ages = [] } = catalogData ?? {}
+  const planEntries = entries.map(item => ({ ...item, activity: catalogData?.getBySlug(item.activityId) })).filter(item => item.activity)
   const hasProgress = savedIds.length > 0 || hasScheduledActivities || entries.length > 0
   const profile = user ? (hasProgress ? 'active' : 'new') : 'guest'
   const weekLabel = formatWeek(week)
@@ -340,7 +343,9 @@ function App() {
   }
 
   const age = ages.find(item => agePath(item.id) === path)
-  const activity = activities.find(item => activityPath(item.id) === path)
+  const activity = path.startsWith(catalog + '/')
+    ? catalogData?.getBySlug(path.slice(catalog.length + 1))
+    : null
   const destination = destinations.find(item => item[1] === path)
   let page
   if (path === '/') {

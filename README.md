@@ -15,6 +15,12 @@ Open [Thinkplore](http://127.0.0.1:5175/). Browse the catalog as a visitor, or c
 
 Vite proxies same-origin `/api` requests to Django. Use the Vite URL in your browser for sign-in, so the session cookie and CSRF token travel through the same origin. To target another local API port, set `THINKPLORE_API_TARGET` when starting Vite.
 
+## Catalog fixtures
+
+Run `npm test` to check the catalog interface. For a deterministic local catalog preview, start the dev server with `VITE_CATALOG_SOURCE=fixture npm run dev`. The fixture changes only public catalog data. Account and write requests still use Django. Production builds always use the API.
+
+Home, Learning, and detail read the same catalog snapshot. Detail resolves the existing activity slug within that snapshot. When the Learning epics add pagination, the catalog list can adopt the planned `count`, `next`, `previous`, and `results` response. Direct detail loading will use the activity slug endpoint and keep its existing 404 behavior.
+
 ## Check the build
 
 ```sh

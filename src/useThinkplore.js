@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './api.js'
+import { apiCatalog } from './catalog.js'
 
 const weekdaysPerWeek = 7
 const savedKey = 'saved'
@@ -56,7 +57,7 @@ function createScope(user) {
   return { user, resources: new Map(), plan: { writes: null, version: 0 } }
 }
 
-export function useThinkplore() {
+export function useThinkplore(catalogSource = apiCatalog) {
   const [catalog, setCatalog] = useState(null)
   const [catalogError, setCatalogError] = useState(null)
   const [catalogLoading, setCatalogLoading] = useState(true)
@@ -77,14 +78,14 @@ export function useThinkplore() {
     setCatalogLoading(true)
     setCatalogError(null)
     try {
-      const data = await request('/catalog/')
+      const data = await catalogSource.load()
       if (version === catalogVersion.current) setCatalog(data)
     } catch (error) {
       if (version === catalogVersion.current) setCatalogError(error.message)
     } finally {
       if (version === catalogVersion.current) setCatalogLoading(false)
     }
-  }, [])
+  }, [catalogSource])
 
   const applySession = useCallback(data => {
     csrf.current = data.csrfToken
