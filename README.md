@@ -23,7 +23,7 @@ Home, Learning, and detail read the same catalog snapshot. Detail resolves the e
 
 ## Design system preview
 
-With the Vite development server running, open [the design system preview](http://127.0.0.1:5175/dev/design-system) to review the approved fonts, semantic colors, and shared controls. The preview is available in development builds.
+With the Vite development server running, open [the design system preview](http://127.0.0.1:5175/dev/design-system) to review the shared cards, badges, progress, overlays, and feedback alongside the approved design tokens and form controls. The preview is available in development builds.
 
 ## Check the build
 

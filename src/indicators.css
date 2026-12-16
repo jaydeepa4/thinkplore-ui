@@ -1,0 +1,59 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: 999px;
+  background: var(--neutral-100);
+  color: var(--color-text);
+  font-size: var(--font-small-size);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.badge--accent {
+  background: var(--teal-100);
+  color: var(--color-action-hover);
+}
+
+.badge--warning {
+  background: var(--sunshine-100);
+  color: var(--sunshine-900);
+}
+
+.progress-summary {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.progress-summary-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-16);
+}
+
+.progress-summary-label span { color: var(--color-text-muted); }
+
+.progress-bar {
+  width: 100%;
+  height: var(--space-8);
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  background: var(--teal-100);
+  color: var(--color-action);
+}
+
+.progress-bar::-webkit-progress-bar { background: var(--teal-100); }
+.progress-bar::-webkit-progress-value { border-radius: 999px; background: var(--color-action); }
+.progress-bar::-moz-progress-bar { border-radius: 999px; background: var(--color-action); }
+
+@media (forced-colors: active) {
+  .progress-bar { appearance: auto; }
+}

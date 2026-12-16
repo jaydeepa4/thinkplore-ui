@@ -46,23 +46,6 @@
   text-underline-offset: .2em;
 }
 
-.activity-image {
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  place-items: center;
-  background: #e2ece4;
-  color: #5d887c;
-}
-
-.activity-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .activity-detail-hero {
   display: grid;
   grid-template-columns: 1.04fr 1fr;
@@ -102,32 +85,7 @@
   gap: .55rem;
 }
 
-.activity-detail-skills span {
-  border-radius: 999px;
-  padding: .35rem .65rem;
-  background: #e7ede5;
-  color: #345e54;
-  font-size: .75rem;
-  font-weight: 700;
-}
-
-.activity-detail-meta {
-  gap: .6rem 1rem;
-  color: #5c7068;
-  font-size: .84rem;
-}
-
-.activity-detail-meta span, .plan-row-content span {
-  display: inline-flex;
-  align-items: center;
-  gap: .35rem;
-}
-
-
-
-
-
-
+.activity-detail-meta { gap: var(--space-8); }
 
 .activity-detail-sections {
   display: grid;
@@ -251,52 +209,7 @@
   background: #fffefa;
 }
 
-.plan-progress {
-  display: grid;
-  gap: .6rem;
-  margin: 1.4rem 0;
-  padding: 1rem 1.2rem;
-  border: 1px solid #dfe6db;
-  border-radius: 14px;
-  background: #fffefa;
-}
-
-.plan-progress > div {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .35rem 1rem;
-  font-size: .93rem;
-}
-
-.plan-progress span {
-  color: #60726a;
-}
-
-.plan-progress progress {
-  width: 100%;
-  height: .5rem;
-  overflow: hidden;
-  border: 0;
-  border-radius: 999px;
-  appearance: none;
-  background: #dfe8dd;
-  color: #5b8e7d;
-}
-
-.plan-progress progress::-webkit-progress-bar {
-  background: #dfe8dd;
-}
-
-.plan-progress progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: #5b8e7d;
-}
-
-.plan-progress progress::-moz-progress-bar {
-  border-radius: 999px;
-  background: #5b8e7d;
-}
+.plan-progress { margin-block: var(--space-24); }
 
 .plan-days {
   display: grid;
@@ -351,6 +264,9 @@
 }
 
 .plan-row-content span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
   color: #617468;
   font-size: .8rem;
 }
@@ -378,27 +294,7 @@
   color: var(--color-error);
 }
 
-.plan-empty {
-  margin-top: 1.4rem;
-  border: 1px solid #e3e7df;
-  border-radius: 18px;
-  background: #fffefa;
-}
-
-.plan-empty {
-  display: grid;
-  justify-items: center;
-  gap: .85rem;
-  padding: clamp(1.75rem, 6vw, 4rem) 1.25rem;
-  color: #577b6e;
-  text-align: center;
-}
-
-.plan-empty p {
-  max-width: 29rem;
-  margin: 0 0 .4rem;
-  color: #62726b;
-}
+.plan-empty { margin-top: var(--space-24); }
 
 .plan-print-checkbox {
   display: none;

@@ -1,6 +1,9 @@
 import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { Button, Checkbox, IconButton, Input } from './controls.jsx';
+import { InlineFeedback } from './feedback.jsx';
+import { Badge } from './indicators.jsx';
+import { Drawer, OverlayClose } from './overlays.jsx';
 import './filters.css';
 
 function copySelection(dimensions, selection = {}) {
@@ -34,9 +37,9 @@ function GoalGroup({ group, visibleChildren, selected, expanded, onExpand, onSel
           />
           <span>{group.label}</span>
         </label>
-        <span className="tp-goal-status" data-status={status} id={`${childrenId}-status`}>
+        <Badge className="tp-goal-status" tone={all ? 'accent' : some ? 'warning' : 'neutral'} id={`${childrenId}-status`}>
           {status}
-        </span>
+        </Badge>
         <IconButton
           className="tp-expand-goals"
           aria-label={`${expanded ? 'Collapse' : 'Expand'} ${group.label}`}
@@ -64,10 +67,7 @@ function GoalGroup({ group, visibleChildren, selected, expanded, onExpand, onSel
 
 export default function Filters({ dimensions, taxonomy, applied, onApply, onClose }) {
   const instanceId = useId();
-  const dialog = useRef(null);
-  const closeButton = useRef(null);
   const searchInput = useRef(null);
-  const startedOnBackdrop = useRef(false);
   const [draft, setDraft] = useState(() => copySelection(dimensions, applied));
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState({});
@@ -79,23 +79,6 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
       ? group.children
       : group.children.filter(({ label }) => label.toLocaleLowerCase().includes(query)),
   })).filter(({ visibleChildren }) => visibleChildren.length > 0);
-
-  useLayoutEffect(() => {
-    const element = dialog.current;
-    const scroller = document.scrollingElement;
-    const previousOverflow = scroller?.style.overflow;
-    const opener = document.activeElement;
-
-    element.showModal();
-    closeButton.current.focus({ preventScroll: true });
-    if (scroller) scroller.style.overflow = 'hidden';
-
-    return () => {
-      element.close();
-      if (scroller) scroller.style.overflow = previousOverflow;
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
-    };
-  }, []);
 
   function select(key, ids, checked) {
     setDraft((current) => ({
@@ -117,21 +100,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="tp-filter-dialog"
-      aria-labelledby={`${instanceId}-title`}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onPointerDown={(event) => {
-        startedOnBackdrop.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        if (startedOnBackdrop.current && event.target === event.currentTarget) onClose();
-      }}
-    >
+    <Drawer labelledBy={`${instanceId}-title`} onClose={onClose}>
       <form
         className="tp-filter-panel"
         onSubmit={(event) => {
@@ -141,9 +110,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
       >
         <header className="tp-filter-header">
           <h2 id={`${instanceId}-title`}>Filters</h2>
-          <IconButton ref={closeButton} className="tp-close-filters" aria-label="Close filters" onClick={onClose}>
-            <X size={22} aria-hidden="true" />
-          </IconButton>
+          <OverlayClose className="tp-close-filters" label="Close filters" onClick={onClose}/>
         </header>
 
         <div className="tp-filter-body">
@@ -209,7 +176,7 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
                   />
                 );
               })}
-              {groups.length === 0 && <p className="tp-goal-empty" role="status">No matching learning goals.</p>}
+              {groups.length === 0 && <InlineFeedback className="tp-goal-empty" variant="status">No matching learning goals.</InlineFeedback>}
             </div>
           </fieldset>
         </div>
@@ -219,6 +186,6 @@ export default function Filters({ dimensions, taxonomy, applied, onApply, onClos
           <Button type="submit" className="tp-apply-filters">Apply filters</Button>
         </footer>
       </form>
-    </dialog>
+    </Drawer>
   );
 }

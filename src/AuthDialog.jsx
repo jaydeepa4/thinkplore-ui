@@ -1,6 +1,8 @@
-import React, { useId, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Compass, LoaderCircle, X } from 'lucide-react'
-import { Button, IconButton, Input } from './controls.jsx'
+import React, { useId, useRef, useState } from 'react'
+import { ArrowRight, Compass, LoaderCircle } from 'lucide-react'
+import { Button, Input } from './controls.jsx'
+import { InlineFeedback } from './feedback.jsx'
+import { Dialog, OverlayClose } from './overlays.jsx'
 import './auth-dialog.css'
 
 export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
@@ -8,25 +10,11 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const pending = useRef(false)
-  const dialogRef = useRef(null)
   const usernameRef = useRef(null)
   const id = useId()
   const registering = mode === 'register'
   const fields = error?.fields ?? {}
   const hasFieldError = Boolean(fields.username || fields.password || (registering && fields.email))
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current
-    const opener = document.activeElement
-    dialog.showModal()
-    usernameRef.current.focus()
-    return () => {
-      dialog.close()
-      if (opener instanceof HTMLElement && opener.isConnected && document.activeElement === document.body) {
-        opener.focus()
-      }
-    }
-  }, [])
 
   function dismiss() {
     if (!pending.current) onClose()
@@ -58,24 +46,16 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
     }
   }
 
-  return <dialog
-    ref={dialogRef}
-    aria-labelledby={id + '-title'}
-    aria-describedby={id + '-intro'}
-    className="auth-dialog"
-    onCancel={event => { event.preventDefault(); dismiss() }}
-    onClick={event => { if (event.target === event.currentTarget) dismiss() }}
-  >
-    <div className="auth-dialog-content">
-      <IconButton className="auth-dialog-close" onClick={dismiss} aria-label="Close sign-in dialog" disabled={submitting}>
-        <X size={21} aria-hidden="true" />
-      </IconButton>
+  return <Dialog labelledBy={id + '-title'} describedBy={id + '-intro'}
+    initialFocus={usernameRef} onClose={dismiss} dismissible={!submitting} className="auth-dialog">
+    <div className="overlay-card">
+      <OverlayClose label="Close sign-in dialog" onClick={dismiss} disabled={submitting}/>
       <span className="auth-dialog-mark" aria-hidden="true"><Compass size={27} strokeWidth={2.1} /></span>
       <h2 id={id + '-title'}>{registering ? 'Create your account' : 'Sign in to Thinkplore'}</h2>
       <p id={id + '-intro'} className="auth-dialog-intro">Save activities you want to try and come back to them any time.</p>
 
       <form className="auth-dialog-form" onSubmit={submit} aria-busy={submitting}>
-        {error && !hasFieldError && <p className="auth-dialog-error auth-dialog-form-error" role="alert">{error.message}</p>}
+        {error && !hasFieldError && <InlineFeedback className="auth-dialog-form-error">{error.message}</InlineFeedback>}
         <div className="auth-dialog-field">
           <label htmlFor={id + '-username'}>Username</label>
           <Input
@@ -90,7 +70,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
             aria-invalid={Boolean(fields.username)}
             aria-describedby={fields.username ? id + '-username-error' : undefined}
           />
-          {fields.username && <p className="auth-dialog-error" id={id + '-username-error'} role="alert">{fields.username}</p>}
+          {fields.username && <InlineFeedback id={id + '-username-error'}>{fields.username}</InlineFeedback>}
         </div>
         {registering && <div className="auth-dialog-field">
           <label htmlFor={id + '-email'}>Email address</label>
@@ -103,7 +83,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
             aria-invalid={Boolean(fields.email)}
             aria-describedby={fields.email ? id + '-email-error' : undefined}
           />
-          {fields.email && <p className="auth-dialog-error" id={id + '-email-error'} role="alert">{fields.email}</p>}
+          {fields.email && <InlineFeedback id={id + '-email-error'}>{fields.email}</InlineFeedback>}
         </div>}
         <div className="auth-dialog-field">
           <label htmlFor={id + '-password'}>Password</label>
@@ -119,7 +99,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
             aria-describedby={fields.password ? id + '-password-error' : registering ? id + '-password-hint' : undefined}
           />
           {fields.password
-            ? <p className="auth-dialog-error" id={id + '-password-error'} role="alert">{fields.password}</p>
+            ? <InlineFeedback id={id + '-password-error'}>{fields.password}</InlineFeedback>
             : registering && <p className="auth-dialog-hint" id={id + '-password-hint'}>Use at least 8 characters.</p>}
         </div>
         <Button type="submit" className="auth-dialog-submit" pending={submitting}>
@@ -136,5 +116,5 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
         </Button>
       </p>
     </div>
-  </dialog>
+  </Dialog>
 }

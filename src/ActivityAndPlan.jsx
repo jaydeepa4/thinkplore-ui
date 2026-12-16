@@ -1,31 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ArrowLeft, ArrowRight, Bookmark, CalendarDays, Check, ChevronLeft, ChevronRight, Clock, Download,
-  FolderOpen, Lightbulb, ListChecks, Plus, Printer, Sprout, Target, Trash2, Users,
+  FolderOpen, Lightbulb, ListChecks, Plus, Printer, Target, Trash2, Users,
 } from 'lucide-react';
 import { Button, Checkbox, IconButton } from './controls.jsx';
+import { ActivityImage } from './cards.jsx';
+import { Feedback } from './feedback.jsx';
+import { Badge, Progress } from './indicators.jsx';
 import './activity-plan.css';
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-export function ActivityImage({ activity, className = '' }) {
-  const [failedImage, setFailedImage] = useState(null);
-  const image = activity.image;
-  return (
-    <div className={`activity-image ${className}`.trim()}>
-      {image != null && failedImage !== image ? (
-        <img
-          src={`${import.meta.env.BASE_URL}images/activity-${image}.webp`}
-          alt=""
-          onError={() => setFailedImage(image)}
-          decoding="async"
-        />
-      ) : (
-        <Sprout size={60} strokeWidth={1.25} aria-hidden="true" />
-      )}
-    </div>
-  );
-}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -94,14 +78,14 @@ export function Detail({ activity, catalog, saved, onSave, onAdd, planned, onBro
         <ActivityImage activity={activity} className="activity-detail-image" />
         <div className="activity-detail-intro">
           <div className="activity-detail-skills">
-            {activity.skills.map((skill) => <span key={skill}>{skill}</span>)}
+            {activity.skills.map((skill) => <Badge key={skill} tone="accent">{skill}</Badge>)}
           </div>
           <h1>{activity.title}</h1>
           <p>{activity.description}</p>
           <div className="activity-detail-meta">
-            <span><Clock size={16} /> {activity.minutes} min</span>
-            {!!ageLabels.length && <span><Users size={16} /> {ageLabels.join(', ')}</span>}
-            {format && <span><ListChecks size={16} /> {format}</span>}
+            <Badge><Clock size={16} aria-hidden="true"/> {activity.minutes} min</Badge>
+            {!!ageLabels.length && <Badge><Users size={16} aria-hidden="true"/> {ageLabels.join(', ')}</Badge>}
+            {format && <Badge><ListChecks size={16} aria-hidden="true"/> {format}</Badge>}
           </div>
           <div className="activity-actions">
             {onAdd && <Button onClick={onAdd} disabled={planned || planPending}>
@@ -200,10 +184,7 @@ export function Plan({
       )}
       {status ?? (entries.length ? (
         <>
-          <div className="plan-progress">
-            <div><strong>Weekly progress</strong><span>{completed} of {entries.length} completed</span></div>
-            <progress value={completed} max={entries.length} aria-label="Weekly progress" />
-          </div>
+          <Progress className="plan-progress" label="Weekly progress" value={completed} total={entries.length}/>
           <div className="plan-days">
             {daysWithEntries.map((day) => (
               <section className="plan-day" key={day}>
@@ -241,15 +222,12 @@ export function Plan({
           </div>
         </>
       ) : (
-        <section className="plan-empty">
-          <CalendarDays size={36} strokeWidth={1.4} aria-hidden="true" />
-          <h2>{authenticated ? 'Your week is a blank canvas' : 'Make a plan for your week'}</h2>
-          <p>{authenticated ? 'Find something that sparks curiosity and add it to your weekly plan.' : 'Sign in to save activities to your plan and keep track of what you’ve tried.'}</p>
-          <div className="plan-actions">
-            {!authenticated && <Button onClick={onSignIn}>Sign in</Button>}
-            <Button variant={authenticated ? 'primary' : 'secondary'} onClick={onAddMore}>Browse activities <ArrowRight size={17} /></Button>
-          </div>
-        </section>
+        <Feedback className="plan-empty" icon={CalendarDays}
+          title={authenticated ? 'Your week is a blank canvas' : 'Make a plan for your week'}
+          description={authenticated ? 'Find something that sparks curiosity and add it to your weekly plan.' : 'Sign in to save activities to your plan and keep track of what you’ve tried.'}>
+          {!authenticated && <Button onClick={onSignIn}>Sign in</Button>}
+          <Button variant={authenticated ? 'primary' : 'secondary'} onClick={onAddMore}>Browse activities <ArrowRight size={17} /></Button>
+        </Feedback>
       ))}
     </section>
   );

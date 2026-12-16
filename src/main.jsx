@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Bookmark, ChevronRight, Clock3, Compass, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { Bookmark, ChevronRight, Compass, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import '@fontsource/sora/latin-600.css'
 import '@fontsource/sora/latin-700.css'
 import '@fontsource/dm-sans/latin-400.css'
@@ -11,10 +11,13 @@ import { createCatalogFilters, readCatalogSearch, writeCatalogSearch } from './d
 import { Brand, Navigation } from './Navigation.jsx'
 import { activityPath, agePath, catalogPath, planPath, useNavigation } from './navigation.js'
 import Filters from './Filters.jsx'
-import { ActivityImage, Detail, Plan, weekdays } from './ActivityAndPlan.jsx'
+import { Detail, Plan, weekdays } from './ActivityAndPlan.jsx'
 import AuthDialog from './AuthDialog.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
-import { Button, ButtonLink, IconButton, Input, Select } from './controls.jsx'
+import { Button, ButtonLink, Input, Select } from './controls.jsx'
+import { ActivityCard, CategoryCard } from './cards.jsx'
+import { Feedback, InlineFeedback, LoadState, Toast, errorMessage } from './feedback.jsx'
+import { Dialog, OverlayClose } from './overlays.jsx'
 import './styles.css'
 
 const catalogSource = import.meta.env.DEV && import.meta.env.VITE_CATALOG_SOURCE === 'fixture'
@@ -24,20 +27,13 @@ const catalogSource = import.meta.env.DEV && import.meta.env.VITE_CATALOG_SOURCE
 const weeklyPlanEnabled = import.meta.env.VITE_ENABLE_WEEKLY_PLAN === 'true'
 const imageBase = import.meta.env.BASE_URL + 'images/'
 
-function ActivityCard({ activity, saved, onSave, pending }) {
-  return <article className="activity-card">
-    <a className="card-photo" href={activityPath(activity.id)} aria-label={activity.title}><ActivityImage activity={activity}/></a>
-    <IconButton className={saved ? 'card-save saved' : 'card-save'} aria-pressed={saved} disabled={pending} aria-label={saved ? 'Unsave ' + activity.title : 'Save ' + activity.title} onClick={() => onSave(activity.id)}><Bookmark size={19} fill={saved ? 'currentColor' : 'none'}/></IconButton>
-    <div className="card-body">
-      <div className="card-meta"><span>{activity.ages.map(age => age.replace('-', '–')).join(' / ')} years</span><span><Clock3 size={15}/> {activity.minutes} min</span></div>
-      <h3><a href={activityPath(activity.id)}>{activity.title}</a></h3>
-      <p>{activity.description}</p>
-    </div>
-  </article>
-}
-
 function ActivityGrid({ items, saved, onSave, savePending }) {
-  return <div className="activity-grid">{items.map(activity => <ActivityCard key={activity.id} activity={activity} saved={saved.includes(activity.id)} onSave={onSave} pending={savePending(activity.id)}/>)}</div>
+  return <div className="activity-grid">
+    {items.map(activity => <ActivityCard
+      key={activity.id} activity={activity} href={activityPath(activity.id)}
+      saved={saved.includes(activity.id)} onSave={() => onSave(activity.id)} pending={savePending(activity.id)}
+    />)}
+  </div>
 }
 
 function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSave, savePending, entries, weekLabel }) {
@@ -57,7 +53,13 @@ function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSa
     {catalogStatus ? <section className="wrap home-section">{catalogStatus}</section> : <>
       <section className="wrap home-section">
         <div className="section-heading"><div><h2>Find their next adventure</h2><p>Start with your child’s age.</p></div></div>
-        <div className="age-grid">{ages.map((age, index) => <a className={'age-tile age-' + index} key={age.id} href={agePath(age.id)}><div><strong>{age.label}</strong><span>{['Playful first discoveries', 'Build, imagine and explore', 'Creative challenges'][index]}</span></div><ChevronRight size={23}/></a>)}</div>
+        <div className="age-grid">
+          {ages.map((age, index) => <CategoryCard
+            key={age.id} href={agePath(age.id)} title={age.label}
+            description={['Playful first discoveries', 'Build, imagine and explore', 'Creative challenges'][index]}
+            tone={['sunshine', 'teal', 'sky'][index]}
+          />)}
+        </div>
       </section>
       {weeklyPlanEnabled && profile === 'active' && !personalStatus && <section className="wrap home-section">
         <div className="section-heading"><div><h2>Your weekly plan</h2><p>{weekLabel} · {entries.filter(item => item.done).length} of {entries.length} activities complete</p></div><a className="text-link" href={planPath}>Open my plan <ChevronRight size={17}/></a></div>
@@ -66,7 +68,10 @@ function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSa
         <div className="section-heading"><div><h2>{guest ? 'A few ideas to get you started' : 'Saved activities'}</h2></div>{guest && <a className="text-link" href={catalogPath}>View all <ChevronRight size={17}/></a>}</div>
         {personalStatus && !guest ? personalStatus : guest || saved.length ? (
           <ActivityGrid items={guest ? featured : activities.filter(item => saved.includes(item.id))} saved={saved} onSave={onSave} savePending={savePending}/>
-        ) : <div className="empty"><Bookmark/><h3>No saved activities yet</h3><p>Save activities you’d like to come back to.</p><ButtonLink variant="secondary" href={catalogPath}>Browse activities</ButtonLink></div>}
+        ) : <Feedback title="No saved activities yet" heading="h3" icon={Bookmark}
+          description="Save activities you’d like to come back to.">
+          <ButtonLink variant="secondary" href={catalogPath}>Browse activities</ButtonLink>
+        </Feedback>}
       </section>
     </>}
   </>
@@ -116,7 +121,10 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
       </div>
       {!!chips.length && <div className="chips" aria-label="Applied filters">{chips.map(chip => <button className="chip" key={chip.group + chip.id} aria-label={'Remove filter ' + chip.label} onClick={() => applyFilters(removeChip(filters, chip))}>{chip.label}<X size={15}/></button>)}<button className="plain-link" onClick={() => applyFilters({})}>Clear filters</button></div>}
       <div className="results-line" role="status">{items.length} {items.length === 1 ? 'activity' : 'activities'}</div>
-      {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/> : <div className="empty"><Search/><h2>No activities found</h2><p>Try a different search or clear your filters.</p><Button variant="secondary" onClick={() => navigate(path)}>Clear search and filters</Button></div>}
+      {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/>
+        : <Feedback title="No activities found" icon={Search} description="Try a different search or clear your filters.">
+          <Button variant="secondary" onClick={() => navigate(path)}>Clear search and filters</Button>
+        </Feedback>}
     </section>
     {open && <Filters dimensions={dimensions} taxonomy={taxonomy} applied={filters} onApply={draft => { applyFilters(draft); setOpen(false) }} onClose={() => setOpen(false)}/>}
   </>
@@ -124,26 +132,10 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
 
 function NotFound() {
   return <section className="wrap not-found">
-    <h1>Page not found</h1>
-    <p>Find your next activity in Learning.</p>
-    <ButtonLink href={catalogPath}>Browse activities</ButtonLink>
+    <Feedback title="Page not found" heading="h1" description="Find your next activity in Learning.">
+      <ButtonLink href={catalogPath}>Browse activities</ButtonLink>
+    </Feedback>
   </section>
-}
-
-function errorMessage(error, fallback) {
-  return error?.message || (typeof error === 'string' && error) || fallback
-}
-
-function LoadState({ loading, error, label, onRetry }) {
-  if (error) {
-    return <div className="empty load-state">
-      <h2>Couldn’t load {label}</h2>
-      <p role="alert">{errorMessage(error, 'Try again in a moment.')}</p>
-      <Button variant="secondary" onClick={onRetry}>Try again</Button>
-    </div>
-  }
-  if (loading) return <div className="empty load-state" role="status">Loading {label}…</div>
-  return null
 }
 
 function initialPlanDay(week) {
@@ -155,22 +147,10 @@ function initialPlanDay(week) {
 }
 
 function AddToPlanDialog({ action, onClose, onAdd, loading, loadError, scheduledDay, onRetry }) {
-  const ref = useRef(null)
   const select = useRef(null)
   const [day, setDay] = useState(() => initialPlanDay(action.week))
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => {
-    const dialog = ref.current
-    const previousFocus = document.activeElement
-    dialog.showModal()
-    select.current?.focus()
-    return () => {
-      dialog.close()
-      if (previousFocus?.isConnected && previousFocus !== document.body) previousFocus.focus({ preventScroll: true })
-    }
-  }, [])
-
   async function submit(event) {
     event.preventDefault()
     if (submitting || loading || loadError || scheduledDay) return
@@ -184,16 +164,14 @@ function AddToPlanDialog({ action, onClose, onAdd, loading, loadError, scheduled
     }
   }
 
-  return <dialog className="action-dialog" ref={ref} aria-labelledby="action-title"
-    onCancel={event => { event.preventDefault(); if (!submitting) onClose() }}
-    onClick={event => { if (!submitting && event.target === event.currentTarget) onClose() }}>
-    <form className="action-inner" onSubmit={submit}>
-      <IconButton className="close-action" aria-label="Close" onClick={onClose} disabled={submitting}><X size={21}/></IconButton>
+  return <Dialog labelledBy="action-title" initialFocus={select} onClose={onClose} dismissible={!submitting}>
+    <form className="overlay-card action-inner" onSubmit={submit}>
+      <OverlayClose label="Close weekly plan dialog" onClick={onClose} disabled={submitting}/>
       <h2 id="action-title">Add to your week</h2>
       <p>{action.title} · {formatWeek(action.week)}</p>
       {(loading || loadError) ? <>
-        {loadError ? <p className="action-error" role="alert">{errorMessage(loadError, 'Couldn’t check your plan.')}</p>
-          : <p role="status">Checking your plan…</p>}
+        {loadError ? <InlineFeedback>{errorMessage(loadError, 'Couldn’t check your plan.')}</InlineFeedback>
+          : <InlineFeedback variant="status">Checking your plan…</InlineFeedback>}
         {loadError && <Button variant="secondary" onClick={onRetry}>Try again</Button>}
       </> : scheduledDay ? <>
         <p>This activity is already on your plan for {scheduledDay}.</p>
@@ -202,11 +180,11 @@ function AddToPlanDialog({ action, onClose, onAdd, loading, loadError, scheduled
         <label>Day of the week<Select ref={select} value={day} disabled={submitting} onChange={event => setDay(event.target.value)}>
           {weekdays.map(value => <option key={value}>{value}</option>)}
         </Select></label>
-        {error && <p className="action-error" role="alert">{error}</p>}
+        {error && <InlineFeedback>{error}</InlineFeedback>}
         <Button type="submit" pending={submitting}>{submitting ? 'Adding activity…' : 'Add to plan'}</Button>
       </>}
     </form>
-  </dialog>
+  </Dialog>
 }
 
 function App() {
@@ -350,9 +328,7 @@ function App() {
       {page}
     </main>
     <footer className="site-footer"><div className="wrap footer-inner"><Brand/><span>Think. Play. Explore.</span></div></footer>
-    <div role="status" className={notice ? 'toast' + (notice.error ? ' toast-error' : '') : 'visually-hidden'}>
-      {notice?.message}{notice && <IconButton aria-label="Dismiss message" onClick={() => setNotice(null)}><X size={16}/></IconButton>}
-    </div>
+    <Toast notice={notice} onDismiss={() => setNotice(null)}/>
     {action?.type === 'auth' && <AuthDialog initialMode="login" onClose={() => setAction(null)} onAuthenticate={authenticate}/>}
     {weeklyPlanEnabled && action?.type === 'add' && user && <AddToPlanDialog action={action} onClose={() => setAction(null)} onAdd={confirmPlan}
       loading={personalLoading} loadError={personalError} onRetry={reloadPersonal}
