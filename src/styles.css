@@ -150,3 +150,6 @@ p { line-height: var(--font-body-line); color: var(--color-text-muted); }
   .site-header,.site-footer,.toast,.skip-link { display: none !important; }
   :root { background: white; }
 }
+
+.account-link { color: var(--color-action); font-weight: 600; padding: var(--space-8); }
+.account-link:hover, .account-link[aria-current] { text-decoration: underline; }

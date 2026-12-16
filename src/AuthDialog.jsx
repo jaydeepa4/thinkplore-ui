@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react'
 import { ArrowRight, Compass, LoaderCircle } from 'lucide-react'
-import { Button, Input } from './controls.jsx'
+import { Button, ButtonLink, Input } from './controls.jsx'
 import { InlineFeedback } from './feedback.jsx'
 import { Dialog, OverlayClose } from './overlays.jsx'
 import './auth-dialog.css'
@@ -14,7 +14,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
   const id = useId()
   const registering = mode === 'register'
   const fields = error?.fields ?? {}
-  const hasFieldError = Boolean(fields.username || fields.password || (registering && fields.email))
+  const hasFieldError = Boolean(fields.username || fields.password || fields.email)
 
   function dismiss() {
     if (!pending.current) onClose()
@@ -30,8 +30,9 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
     event.preventDefault()
     if (pending.current) return
     const values = new FormData(event.currentTarget)
-    const credentials = { username: values.get('username').trim(), password: values.get('password') }
-    if (registering) credentials.email = values.get('email').trim()
+    const identity = values.get('identity').trim()
+    const credentials = { password: values.get('password') }
+    credentials[registering || identity.includes('@') ? 'email' : 'username'] = identity
 
     pending.current = true
     setSubmitting(true)
@@ -57,34 +58,13 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
       <form className="auth-dialog-form" onSubmit={submit} aria-busy={submitting}>
         {error && !hasFieldError && <InlineFeedback className="auth-dialog-form-error">{error.message}</InlineFeedback>}
         <div className="auth-dialog-field">
-          <label htmlFor={id + '-username'}>Username</label>
-          <Input
-            ref={usernameRef}
-            id={id + '-username'}
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={150}
-            required
-            aria-invalid={Boolean(fields.username)}
-            aria-describedby={fields.username ? id + '-username-error' : undefined}
-          />
-          {fields.username && <InlineFeedback id={id + '-username-error'}>{fields.username}</InlineFeedback>}
+          <label htmlFor={id + '-identity'}>{registering ? 'Email address' : 'Email or username'}</label>
+          <Input ref={usernameRef} id={id + '-identity'} name="identity"
+            type={registering ? 'email' : 'text'} autoComplete="username" autoCapitalize="none"
+            spellCheck={false} maxLength={254} required aria-invalid={Boolean(fields.email || fields.username)}
+            aria-describedby={fields.email || fields.username ? id + '-identity-error' : undefined}/>
+          {(fields.email || fields.username) && <InlineFeedback id={id + '-identity-error'}>{fields.email || fields.username}</InlineFeedback>}
         </div>
-        {registering && <div className="auth-dialog-field">
-          <label htmlFor={id + '-email'}>Email address</label>
-          <Input
-            id={id + '-email'}
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            aria-invalid={Boolean(fields.email)}
-            aria-describedby={fields.email ? id + '-email-error' : undefined}
-          />
-          {fields.email && <InlineFeedback id={id + '-email-error'}>{fields.email}</InlineFeedback>}
-        </div>}
         <div className="auth-dialog-field">
           <label htmlFor={id + '-password'}>Password</label>
           <Input
@@ -109,6 +89,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
         </Button>
       </form>
 
+      {!registering && <ButtonLink href="/account/reset" variant="text" onClick={dismiss}>Forgot password?</ButtonLink>}
       <p className="auth-dialog-switch">
         {registering ? 'Already have an account?' : 'New to Thinkplore?'}{' '}
         <Button variant="text" onClick={switchMode} disabled={submitting}>

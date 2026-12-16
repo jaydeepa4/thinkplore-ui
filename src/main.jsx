@@ -13,6 +13,7 @@ import { activityPath, agePath, catalogPath, planPath, useNavigation } from './n
 import Filters from './Filters.jsx'
 import { Detail, Plan, weekdays } from './ActivityAndPlan.jsx'
 import AuthDialog from './AuthDialog.jsx'
+import { AccountLinkPage, AccountPage } from './Account.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
 import { Button, ButtonLink, Input, Select } from './controls.jsx'
 import { ActivityCard, CategoryCard } from './cards.jsx'
@@ -192,7 +193,7 @@ function App() {
     catalog: catalogData, catalogError, catalogLoading, reloadCatalog, user, sessionLoading,
     sessionError, reloadSession, savedIds, entries, week, changeWeek, personalLoading,
     personalError, reloadPersonal, hasScheduledActivities, register, login, logout, setSaved, addToPlan, setPlanDone,
-    removeFromPlan,
+    removeFromPlan, requestAccount,
   } = useThinkplore(catalogSource, { weeklyPlanEnabled })
   const { path, search, navigate } = useNavigation()
   const [action, setAction] = useState(null)
@@ -296,6 +297,11 @@ function App() {
   if (path === '/') {
     page = <Home profile={profile} catalogData={catalogData} catalogStatus={catalogStatus} personalStatus={personalStatus}
       saved={savedIds} onSave={save} savePending={savePending} entries={planEntries} weekLabel={weekLabel}/>
+  } else if (path === '/account') {
+    page = sessionStatus ? <section className="wrap account-page">{sessionStatus}</section>
+      : <AccountPage key={user?.id} user={user} onSignIn={signIn} requestAccount={requestAccount}/>
+  } else if (path === '/account/reset' || path === '/account/verify') {
+    page = <AccountLinkPage key={path + search} path={path} search={search} requestAccount={requestAccount}/>
   } else if (weeklyPlanEnabled && path === planPath) {
     page = <Plan entries={planEntries} authenticated={Boolean(user)} onAddMore={browse} onSignIn={signIn}
       status={sessionStatus ?? (user ? personalStatus ?? catalogStatus : null)}

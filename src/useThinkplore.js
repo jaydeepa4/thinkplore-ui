@@ -64,6 +64,7 @@ export function useThinkplore(catalogSource = apiCatalog, { weeklyPlanEnabled = 
   const catalogVersion = useRef(0)
   const [scope, setScope] = useState(() => createScope(null))
   const activeScope = useRef(scope)
+  const [user, setUser] = useState(null)
   const csrf = useRef(null)
   const authWrites = useRef(null)
   const sessionVersion = useRef(0)
@@ -89,6 +90,7 @@ export function useThinkplore(catalogSource = apiCatalog, { weeklyPlanEnabled = 
 
   const applySession = useCallback(data => {
     csrf.current = data.csrfToken
+    setUser(data.user)
     if (data.user?.id !== activeScope.current.user?.id) {
       const nextScope = createScope(data.user)
       // A guest action can resume as soon as its authentication promise resolves.
@@ -134,6 +136,13 @@ export function useThinkplore(catalogSource = apiCatalog, { weeklyPlanEnabled = 
       if (authWrites.current === drained) authWrites.current = null
     })
     return pending
+  }, [applySession])
+
+  const requestAccount = useCallback(async (path, options = {}) => {
+    if (!csrf.current) applySession(await request('/auth/session/'))
+    const data = await request(path, { ...options, csrfToken: csrf.current })
+    if (data.csrfToken) applySession(data)
+    return data
   }, [applySession])
 
   const reportPersonal = useCallback((owner, key, update) => {
@@ -218,7 +227,8 @@ export function useThinkplore(catalogSource = apiCatalog, { weeklyPlanEnabled = 
     catalogError,
     catalogLoading,
     reloadCatalog,
-    user: scope.user,
+    user,
+    requestAccount,
     sessionLoading,
     sessionError,
     reloadSession,

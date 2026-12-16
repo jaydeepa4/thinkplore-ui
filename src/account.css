@@ -1,0 +1,6 @@
+.account-page { display: grid; justify-items: start; gap: var(--space-24); padding-block: var(--space-32); }
+.account-panel { display: grid; gap: var(--space-16); width: min(100%, 42rem); padding: var(--space-20); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.account-form { display: grid; gap: var(--space-12); width: min(100%, 28rem); }
+.account-form label { display: block; }
+.account-form label > .field-control { display: block; margin-top: var(--space-4); }
+.account-form > .button { justify-self: start; }

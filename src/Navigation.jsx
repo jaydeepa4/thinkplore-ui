@@ -25,7 +25,7 @@ export function Navigation({ path, weeklyPlanEnabled, user, sessionLoading, sess
           <CalendarDays size={18} aria-hidden="true"/><span>My Plan</span>
         </a>}
         {user ? <>
-          <span className="account-name" title={user.username}>{user.username}</span>
+          <a className="account-link" href="/account" aria-current={path === '/account' ? 'page' : undefined}>Account</a>
           <Button variant="secondary" className="account-button" onClick={onSignOut} pending={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>
         </> : sessionLoading ? <span className="account-status" role="status">Checking account…</span>
           : sessionError ? <Button variant="secondary" className="account-button" onClick={onRetry}>Retry account</Button>

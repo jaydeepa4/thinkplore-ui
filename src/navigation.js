@@ -49,7 +49,8 @@ export function useNavigation() {
       const url = new URL(link.href)
       if (url.origin !== window.location.origin || url.hash || link.getAttribute('href').startsWith('#')) return
       const isAppPath = url.pathname === '/' || url.pathname === '/learning' ||
-        url.pathname.startsWith('/learning/') || url.pathname === planPath
+        url.pathname.startsWith('/learning/') || url.pathname === planPath ||
+        url.pathname === '/account' || url.pathname.startsWith('/account/')
       if (!isAppPath) return
       event.preventDefault()
       navigate(url.pathname + url.search)
