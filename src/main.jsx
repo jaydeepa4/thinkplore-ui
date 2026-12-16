@@ -14,6 +14,7 @@ import Filters from './Filters.jsx'
 import { Detail, Plan, weekdays } from './ActivityAndPlan.jsx'
 import AuthDialog from './AuthDialog.jsx'
 import { AccountLinkPage, AccountPage } from './Account.jsx'
+import { ActiveChildSelect, FamilyEditor, ageLabels, matchesAgeBracket, useFamily } from './Family.jsx'
 import { formatWeek, useThinkplore } from './useThinkplore.js'
 import { Button, ButtonLink, Input, Select } from './controls.jsx'
 import { ActivityCard, CategoryCard } from './cards.jsx'
@@ -78,14 +79,23 @@ function Home({ profile, catalogData, catalogStatus, personalStatus, saved, onSa
   </>
 }
 
-function Catalog({ age, path, search, navigate, catalogData, saved, onSave, savePending }) {
+function Catalog({ age, path, search, navigate, catalogData, saved, onSave, savePending, family }) {
   const [open, setOpen] = useState(false)
   const editingSearch = useRef(false)
   const { dimensions, taxonomy, activities } = catalogData
   const { query, filters } = useMemo(() => readCatalogSearch(search, catalogData), [search, catalogData])
   const { getChips, matches, removeChip } = useMemo(() => createCatalogFilters(catalogData), [catalogData])
+  const allAges = new URLSearchParams(search).get('allAges') === '1'
+  const preferredBracket = !age && !allAges && !filters.ages?.length ? family.activeChild?.ageBracket : undefined
   const chips = getChips(filters)
-  const items = activities.filter(activity => (!age || activity.ages.includes(age.id)) && matches(activity, filters, query))
+  const items = activities.filter(activity => (!age || activity.ages.includes(age.id)) &&
+    (!preferredBracket || matchesAgeBracket(activity, preferredBracket)) && matches(activity, filters, query))
+
+  function catalogHref(value, selections, showAll = allAges) {
+    const params = new URLSearchParams(writeCatalogSearch(value, selections))
+    if (showAll) params.set('allAges', '1')
+    return path + (params.size ? '?' + params : '')
+  }
 
   useEffect(() => {
     function resetDraft() {
@@ -97,14 +107,14 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
   }, [])
 
   function changeSearch(value) {
-    if (navigate(path + writeCatalogSearch(value, filters), { replace: editingSearch.current })) {
+    if (navigate(catalogHref(value, filters), { replace: editingSearch.current })) {
       editingSearch.current = true
     }
   }
 
   function applyFilters(nextFilters) {
     editingSearch.current = false
-    navigate(path + writeCatalogSearch(query, nextFilters))
+    navigate(catalogHref(query, nextFilters))
   }
   return <>
     <section className={'catalog-banner ' + (age ? 'age-banner' : '')}>
@@ -112,10 +122,17 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
         <div className="eyebrow"><Compass size={16}/> {age ? 'LEARNING / ' + age.label.toUpperCase() : 'THINKPLORE LEARNING'}</div>
         <h1>{age ? age.title : 'Explore activities'}</h1>
         <p>{age ? age.description : 'Find screen-free games, creative projects and hands-on activities to try with your child.'}</p>
-        {age && <a className="text-link" href={catalogPath}>Browse all ages <ChevronRight size={17}/></a>}
+        {age && <a className="text-link" href={catalogPath + '?allAges=1'}>Browse all ages <ChevronRight size={17}/></a>}
       </div>
     </section>
     <section className="wrap catalog-section" aria-label="Activity catalog">
+      {!age && family.activeChild && <div className="family-preference">
+        <ActiveChildSelect family={family}/>
+        {preferredBracket ? <span>{ageLabels[preferredBracket]}</span> : null}
+        {!filters.ages?.length && <Button variant="text" onClick={() => navigate(catalogHref(query, filters, !allAges))}>
+          {allAges ? 'Use child age range' : 'Show all ages'}
+        </Button>}
+      </div>}
       <div className="catalog-controls">
         <label className="search-field"><Search size={21} aria-hidden="true"/><Input className="field-control--inline" type="search" aria-label="Search activities" placeholder="Search activities, skills or materials" value={query} onChange={event => changeSearch(event.target.value)} onBlur={() => { editingSearch.current = false }}/></label>
         <Button className="filter-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}><SlidersHorizontal size={18}/> Filters {chips.length > 0 && <span className="filter-count">{chips.length}</span>}</Button>
@@ -124,7 +141,7 @@ function Catalog({ age, path, search, navigate, catalogData, saved, onSave, save
       <div className="results-line" role="status">{items.length} {items.length === 1 ? 'activity' : 'activities'}</div>
       {items.length ? <ActivityGrid items={items} saved={saved} onSave={onSave} savePending={savePending}/>
         : <Feedback title="No activities found" icon={Search} description="Try a different search or clear your filters.">
-          <Button variant="secondary" onClick={() => navigate(path)}>Clear search and filters</Button>
+          <Button variant="secondary" onClick={() => navigate(catalogHref('', {}))}>Clear search and filters</Button>
         </Feedback>}
     </section>
     {open && <Filters dimensions={dimensions} taxonomy={taxonomy} applied={filters} onApply={draft => { applyFilters(draft); setOpen(false) }} onClose={() => setOpen(false)}/>}
@@ -196,6 +213,7 @@ function App() {
     removeFromPlan, requestAccount,
   } = useThinkplore(catalogSource, { weeklyPlanEnabled })
   const { path, search, navigate } = useNavigation()
+  const family = useFamily(user?.id, requestAccount)
   const [action, setAction] = useState(null)
   const [notice, setNotice] = useState(null)
   const [pending, setPending] = useState(new Set())
@@ -299,7 +317,9 @@ function App() {
       saved={savedIds} onSave={save} savePending={savePending} entries={planEntries} weekLabel={weekLabel}/>
   } else if (path === '/account') {
     page = sessionStatus ? <section className="wrap account-page">{sessionStatus}</section>
-      : <AccountPage key={user?.id} user={user} onSignIn={signIn} requestAccount={requestAccount}/>
+      : <AccountPage key={user?.id} user={user} onSignIn={signIn} requestAccount={requestAccount}>
+        {user && <FamilyEditor family={family}/>}
+      </AccountPage>
   } else if (path === '/account/reset' || path === '/account/verify') {
     page = <AccountLinkPage key={path + search} path={path} search={search} requestAccount={requestAccount}/>
   } else if (weeklyPlanEnabled && path === planPath) {
@@ -313,7 +333,7 @@ function App() {
       onOpen={id => navigate(activityPath(id))}/>
   } else if (path === catalogPath || age) {
     page = catalogStatus ? <section className="wrap catalog-section">{catalogStatus}</section>
-      : <Catalog key={path} age={age} path={path} search={search} navigate={navigate} catalogData={catalogData} saved={savedIds} onSave={save} savePending={savePending}/>
+      : <Catalog key={path} age={age} path={path} search={search} navigate={navigate} catalogData={catalogData} family={family} saved={savedIds} onSave={save} savePending={savePending}/>
   } else if (activity) {
     page = <Detail activity={activity} catalog={catalogData} saved={savedIds.includes(activity.id)} onSave={() => save(activity.id)}
       savePending={savePending(activity.id)} planPending={accountBusy || Boolean(sessionError) || Boolean(user && personalStatus) || entryPending(activity.id)}

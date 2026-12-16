@@ -4,3 +4,7 @@
 .account-form label { display: block; }
 .account-form label > .field-control { display: block; margin-top: var(--space-4); }
 .account-form > .button { justify-self: start; }
+.family-row, .family-preference, .family-select { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+.family-row { justify-content: space-between; padding-block: var(--space-8); border-bottom: 1px solid var(--color-border); }
+.family-select .field-control { width: auto; max-width: 100%; }
+.family-preference { margin-bottom: var(--space-12); }
