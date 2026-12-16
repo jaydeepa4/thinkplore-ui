@@ -1,6 +1,6 @@
 # Thinkplore UI
 
-React + Vite frontend for Thinkplore Learning. Use the sibling `thinkplore-backend` project to run the Django REST API. The UI keeps the prototype’s navigation, activity discovery, detail pages, and printable weekly plan.
+React + Vite frontend for Thinkplore Learning. Use the sibling `thinkplore-backend` project to run the Django REST API. The MVP shell supports public activity discovery and detail pages, with saved activities available after sign-in.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [Thinkplore](http://127.0.0.1:5175/). Browse the catalog as a visitor, or choose **Sign in** → **Create account** to save activities and manage a weekly plan. Use the account you created when returning to the app. The backend stores this data in its local database.
+Open [Thinkplore](http://127.0.0.1:5175/). Browse the catalog as a visitor, or choose **Sign in** → **Create account** to save activities. Use the account you created when returning to the app. The backend stores this data in its local database.
 
 Vite proxies same-origin `/api` requests to Django. Use the Vite URL in your browser for sign-in, so the session cookie and CSRF token travel through the same origin. To target another local API port, set `THINKPLORE_API_TARGET` when starting Vite.
 
@@ -32,6 +32,10 @@ npm run build
 npm run preview
 ```
 
-The preview server runs on port 4175 and also proxies the API. The `dist/` output is static frontend content. When serving it elsewhere, route `/api` to Django on the same origin.
+The preview server runs on port 4175 and also proxies the API. Serve the static `dist/` output at the origin root. Forward `/api/` to Django and serve existing static files before returning `index.html` for frontend routes. This lets a direct visit or reload of `/learning/activities/paper-boats` load the app. Missing assets and API requests should keep their own error responses.
 
-Catalog activities and developmental tags are sample data. Communities, Habits, Parenting Programs, and Shop remain placeholders. The original `thinkplore-proto` project retains the mock persona tool for design experiments.
+## Navigation and weekly planning
+
+Home and Learning are public destinations. Home contains the signed-in saved-activity section. Dedicated Saved and Profile links can be added when those screens are ready. Older links such as `/#/learning/activities/paper-boats` update to the clean path in place. Search uses the `q` query parameter, and each applied filter uses its dimension ID with one parameter per selected value.
+
+Weekly planning is off by default. Set `VITE_ENABLE_WEEKLY_PLAN=true` when starting Vite or building the frontend to preview the stretch feature. The disabled shell skips weekly-plan API requests. Catalog activities and developmental tags are sample data.

@@ -66,3 +66,25 @@ export function createCatalogFilters({ dimensions, taxonomy }) {
 
   return { matches, getChips, removeChip }
 }
+
+export function readCatalogSearch(search, { dimensions, taxonomy }) {
+  const params = new URLSearchParams(search)
+  const selections = [
+    ...dimensions.map(({ id, options }) => [id, options.map(option => option.id)]),
+    ['goals', taxonomy.flatMap(({ children }) => children.map(child => child.id))],
+  ]
+  const filters = Object.fromEntries(selections.flatMap(([key, allowed]) => {
+    const selected = [...new Set(params.getAll(key))].filter(id => allowed.includes(id))
+    return selected.length ? [[key, selected]] : []
+  }))
+  return { query: params.get('q') ?? '', filters }
+}
+
+export function writeCatalogSearch(query, filters) {
+  const params = new URLSearchParams()
+  if (query) params.set('q', query)
+  for (const [key, selected] of Object.entries(filters)) {
+    for (const id of selected) params.append(key, id)
+  }
+  return params.size ? '?' + params : ''
+}

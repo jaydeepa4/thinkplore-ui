@@ -104,10 +104,10 @@ export function Detail({ activity, catalog, saved, onSave, onAdd, planned, onBro
             {format && <span><ListChecks size={16} /> {format}</span>}
           </div>
           <div className="activity-actions">
-            <Button onClick={() => onAdd()} disabled={planned || planPending}>
+            {onAdd && <Button onClick={onAdd} disabled={planned || planPending}>
               {planned ? <Check size={17} /> : <Plus size={17} />}
               {planned ? 'In your weekly plan' : 'Add to weekly plan'}
-            </Button>
+            </Button>}
             <Button variant="secondary" aria-pressed={Boolean(saved)} disabled={savePending} onClick={() => onSave()}>
               <Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save activity'}
             </Button>

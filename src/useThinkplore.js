@@ -57,7 +57,7 @@ function createScope(user) {
   return { user, resources: new Map(), plan: { writes: null, version: 0 } }
 }
 
-export function useThinkplore(catalogSource = apiCatalog) {
+export function useThinkplore(catalogSource = apiCatalog, { weeklyPlanEnabled = false } = {}) {
   const [catalog, setCatalog] = useState(null)
   const [catalogError, setCatalogError] = useState(null)
   const [catalogLoading, setCatalogLoading] = useState(true)
@@ -201,11 +201,17 @@ export function useThinkplore(catalogSource = apiCatalog) {
   useEffect(() => { void reloadCatalog() }, [reloadCatalog])
   useEffect(() => { void reloadSession() }, [reloadSession])
   useEffect(() => { void readPersonal(scope, savedKey) }, [readPersonal, scope])
-  useEffect(() => { void readPersonal(scope, week) }, [readPersonal, scope, week])
+  useEffect(() => {
+    if (weeklyPlanEnabled) void readPersonal(scope, week)
+  }, [readPersonal, scope, week, weeklyPlanEnabled])
 
-  const reloadPersonal = () => Promise.all([readPersonal(scope, savedKey), readPersonal(scope, week)])
+  function reloadPersonal() {
+    const pending = [readPersonal(scope, savedKey)]
+    if (weeklyPlanEnabled) pending.push(readPersonal(scope, week))
+    return Promise.all(pending)
+  }
   const saved = personal[savedKey]
-  const plan = personal[week]
+  const plan = weeklyPlanEnabled ? personal[week] : undefined
 
   return {
     catalog,
@@ -218,10 +224,10 @@ export function useThinkplore(catalogSource = apiCatalog) {
     reloadSession,
     savedIds: saved?.items ?? emptyItems,
     entries: plan?.items ?? emptyItems,
-    hasScheduledActivities,
+    hasScheduledActivities: weeklyPlanEnabled && hasScheduledActivities,
     week,
     changeWeek: offset => setWeek(current => shiftWeek(current, offset)),
-    personalLoading: Boolean(scope.user && ((saved?.loading ?? true) || (plan?.loading ?? true))),
+    personalLoading: Boolean(scope.user && ((saved?.loading ?? true) || (weeklyPlanEnabled && (plan?.loading ?? true)))),
     personalError: saved?.error ?? plan?.error ?? null,
     reloadPersonal,
     register: data => authenticate('register', data),

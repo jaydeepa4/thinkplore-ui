@@ -72,7 +72,7 @@ export default function AuthDialog({ initialMode, onClose, onAuthenticate }) {
       </IconButton>
       <span className="auth-dialog-mark" aria-hidden="true"><Compass size={27} strokeWidth={2.1} /></span>
       <h2 id={id + '-title'}>{registering ? 'Create your account' : 'Sign in to Thinkplore'}</h2>
-      <p id={id + '-intro'} className="auth-dialog-intro">Save activities you want to try and build a learning plan for the week.</p>
+      <p id={id + '-intro'} className="auth-dialog-intro">Save activities you want to try and come back to them any time.</p>
 
       <form className="auth-dialog-form" onSubmit={submit} aria-busy={submitting}>
         {error && !hasFieldError && <p className="auth-dialog-error auth-dialog-form-error" role="alert">{error.message}</p>}

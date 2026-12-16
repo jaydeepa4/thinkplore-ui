@@ -10,7 +10,6 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    base: './',
     server: { host: '127.0.0.1', port: 5175, strictPort: true, proxy },
     preview: { host: '127.0.0.1', port: 4175, strictPort: true, proxy },
   }

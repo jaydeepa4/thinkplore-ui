@@ -82,7 +82,8 @@
   --control-large: 48px;
   --page-gutter: var(--space-16);
   --page-max: 1200px;
-  --page-width: min(var(--page-max), calc(100% - var(--page-gutter) - var(--page-gutter)));
+  --page-inline-gutter: max(var(--page-gutter), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --page-width: min(var(--page-max), calc(100% - var(--page-inline-gutter) - var(--page-inline-gutter)));
 }
 
 /* Media queries use the approved tablet and desktop breakpoints. */
